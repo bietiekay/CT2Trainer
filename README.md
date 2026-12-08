@@ -3,14 +3,17 @@
 For a short, plain-language view of progress and remaining work, read
 [Current status](STATUS.md).
 
-**Current status (0.52.1, 2026-11-15):** the 30-case synthetic feature
-matrix is 42/42, and all 151 local reference-table paths (143 distinct
-hashes) load and compile through the independent clean-room
-implementation; the local-only static catalog still classifies 193 of
-117,809 plan entries as blocked, every remaining row covered by a
-documented gate or a 0.44-0.51 ratification lane. The active goal is
-[full reference-table support](plans/reference-table-100-roadmap.md).
-Static coverage is separate from confirmed game effect (AP-11: 0/6,143).
+**Current status (0.52.5, 2026-11-27; documentation refresh 2026-12-08):**
+the 30-case synthetic feature matrix is 42/42, and all 151 local
+reference-table paths (143 distinct hashes) load and compile through the
+independent clean-room implementation; the local-only static catalog still
+classifies 193 of 117,809 plan entries as blocked, every remaining row
+covered by a documented gate or a 0.44-0.51 ratification lane. The active
+goal is [full reference-table support](plans/reference-table-100-roadmap.md);
+the most immediate open task is the Great Circle crash confirmation (the
+0.52.5 trainer-side scan-abort fix awaits the WER dumps and the
+0.31-vs-0.52.5 A/B field run). Static coverage is separate from confirmed
+game effect (AP-11: 0/6,143).
 
 CT2Trainer is an independently authored converter and Windows trainer for
 `.CT` (Cheat Engine XML) table files. It reads a table and the exact game
@@ -196,9 +199,9 @@ source CLI offers explicit `assess-recovery` / `recover` steps (see
 
 ## Verification status
 
-- Full native suite: **5,232 OK / 36 expected skips, 0 failures** (full
-  main suite, 2026-11-21); the 0.52.1 release build
-  (`native-20261115T181026Z-00f5dfe8`) is green in-build at 5,203 OK /
+- Full native suite: **5,271 OK / 36 expected skips, 0 failures** (full
+  main suite, 2026-11-27); the 0.52.5 release build
+  (`native-20261127T153032Z-826c36d0`) is green in-build at 5,271 OK /
   36 expected skips.
 - Feature matrix: **42/42 in-scope features covered** (100%
   feature-weighted, 7475/7475 action-weighted) over the pinned corpus of

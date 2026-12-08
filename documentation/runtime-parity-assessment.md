@@ -2,8 +2,8 @@
 
 **Analysis snapshot:** 2026-10-18 · **Base:** `main` @ `2fe08f9` (0.15,
 build `native-20261018T055505Z-39f20180`). This is a historical analysis
-that informed Wave 4. **Current status (2026-11-23):** the release line
-is at 0.52.1 (build `native-20261115T181026Z-00f5dfe8`, 2026-11-15); the
+that informed Wave 4. **Current status (2026-12-08):** the release line
+is at 0.52.5 (build `native-20261127T153032Z-826c36d0`, 2026-11-27); the
 authoritative current reference catalog is 193 blocked of 117,809 plan
 entries (baseline `blocked-catalog-luacall-binding`; 151/151 table
 paths load, the SuperMeatBoy legacy-binary load error cleared by RT-3).

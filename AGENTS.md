@@ -1434,21 +1434,55 @@ is verified by the in-build CE-content scan. Agent tooling (`AGENTS.md`,
 `plans/`, `tools/agent_load.py` and the agent docs under `documentation/`)
 is local-only by design and excluded from distributed ZIPs.
 
-**Latest verified build:** `native-20261126T125152Z-c8a75b03` (0.52.4,
-cut from `main` @ `7585cc8`, 2026-11-26; in-build suite 5,255 OK / 36
+**Latest verified build:** `native-20261127T153032Z-826c36d0` (0.52.5,
+cut from `main` @ `1595bae`, 2026-11-27; in-build suite 5,271 OK / 36
 expected skips, `ce_inputs: []`, `runtime_unverified` deliberately
-kept per gate; source ZIP `CT2Trainer-0.52.4-source.zip` sha256
+kept per gate; source ZIP `CT2Trainer-0.52.5-source.zip` sha256
+`3389b89b880642fc7f972cce03337f15361e24dd07fc9aff2f95d90eef2b7cec`
+(14,829,450 bytes) - carries the Great Circle scan-abort fix (the
+`retry_transient` opt-out in the `memory.py` scan paths), the widened
+scan forensics (`rearm-scan-start` + `scan-transient-abort` +
+`bytes_scanned` in `engine.py`), the +16 tests and the widened 0.33
+baseline replay proof at `documentation/evidence/gc-0525-baseline-033/`
+deliberately outside the release allowlist - and portable ZIP
+`CT2Trainer-0.52.5-windows-portable.zip` sha256
+`644883c867554633f037d3a4bec35bf3a760d31c266262eefb7490751ad8d1f5`
+(49,960,185 bytes; the frozen `CT2Trainer-Master.exe` (sha256
+`204e3a8f86a6b2f0951a3f17160de6c5f5afd61d2fc1ffafaba8550582d8349e`,
+17,077,588 bytes) ships next to the converter)). 0.52.5 ships the
+Great Circle crash case trainer-side regression fix + widened 0.33
+baseline proof (patch; the widened deterministic replay at 0.33
+(`main` @ `6e71739`) is byte-identical vs 0.41 AND vs current main -
+normalized deep diff TOTAL DIFFERENCES: 0 in both comparisons, plan
+canonical sha 0.33 == 0.41, the only plan delta vs main the 15 empty
+`unowned_cleanup_dropped: []` fields from the 0.42 cleanup-parity
+change - isolating the 0.39 bounded transient-read retry as the ONLY
+new target-touching behavior in the 0.33 -> 0.52.3 window, which until
+now also applied to the bounded rearm module scans (the 122 MB GC
+module, ~1 MiB chunks); the fix restores pre-0.39
+abort-on-first-transient-read for the scan paths only; the mechanical
+doubt stays on record - kernel-mediated ReadProcessMemory cannot crash
+the target, the read-attempt delta is argued statically - and field
+confirmation is requested: WER dumps + a 0.31-vs-0.52.5 A/B run with
+the rearm scan forensics on); full main suite 5,271 OK / 36 expected
+skips; catalog unchanged at the `blocked-catalog-luacall-binding` /
+`blocked-catalog-0523-great-circle` baseline (117,809 total / 117,616
+supported / 12,974 headings / 104,467 actionable / 193 blocked - the
+scan-abort change touches no table-parsing path); the build ran
+unsigned by default (`code_signing` not-configured - no certificate on
+this machine, the signed path activates with a user-supplied trusted-CA
+PFX; see the 0.52.5 Great Circle case section and the 0.52.5 release
+build record in `documentation/native-progress.md`). Superseded 0.52.4
+(build `native-20261126T125152Z-c8a75b03` cut from `main` @ `7585cc8`,
+2026-11-26; in-build suite 5,255 OK / 36 expected skips, `ce_inputs:
+[]`; source ZIP `CT2Trainer-0.52.4-source.zip` sha256
 `6438cf8138af3fde79bc9123bf4a6a1031cbcde8d621a3c387506b45690960d4`
-(14,819,531 bytes) - carries the Great Circle crash re-analysis
-forensics (the `entry-applied` + rearm timing / scan-range events in
-`engine.py` gated on the plan `debug_log` flag, the +5 tests, and the
-git-tracked replay proof at `documentation/evidence/gc-0524-replay/`
-deliberately outside the release allowlist) - and portable ZIP
+(14,819,531 bytes), portable ZIP
 `CT2Trainer-0.52.4-windows-portable.zip` sha256
 `d083ba7ec55f8c124ab91a947dbc1dfb1e2c5a643f7a417dce9f2d5d76771420`
-(49,952,762 bytes; the frozen `CT2Trainer-Master.exe` (sha256
+(49,952,762 bytes; frozen `CT2Trainer-Master.exe` sha256
 `5181c50512465b7fe5dbf6ff039addab40dd8791678d2ce19d4c70c2f370e0ba`,
-17,076,611 bytes) ships next to the converter)). 0.52.4 ships the
+17,076,611 bytes)). 0.52.4 ships the
 Great Circle crash re-analysis + forensics release (patch; the
 user-overruled 0.52.3 "game-side" crash attribution re-analyzed at
 byte level: the 0.41 -> 0.52.3 window is byte-identical in activation

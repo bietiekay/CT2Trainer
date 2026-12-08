@@ -1,8 +1,8 @@
 # Documentation index
 
-Status: November 23, 2026 (0.52.1; current release build
-`native-20261115T181026Z-00f5dfe8`, cut from `main` @ `dc138e0`,
-2026-11-15). These files are the permanent project
+Status: 2026-12-08 (0.52.5; current release build
+`native-20261127T153032Z-826c36d0`, cut from `main` @ `1595bae`,
+2026-11-27). These files are the permanent project
 documentation for humans and further agents. All documents refer to the
 **Native edition** (CE-free, independent implementation). All documentation
 is maintained in English.

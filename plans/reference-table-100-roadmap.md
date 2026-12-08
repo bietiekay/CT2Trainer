@@ -1,14 +1,18 @@
 # Reference-table 100% roadmap
 
-Status: 2026-11-23. Active plan; RT-3, RT-4.1…RT-4.6 and RT-5 (items
+Status: 2026-12-08 (refreshed; the release state is unchanged since
+0.52.5, 2026-11-27). Active plan; RT-3, RT-4.1…RT-4.6 and RT-5 (items
 A–G) are complete (RT-5 complete 2026-10-31), the 0.44-0.51
 compatibility lanes closed the remaining census classes, and the
-current catalog baseline is `blocked-catalog-luacall-binding`:
-193 blocked of 117,809 plan entries, 151/151 tables load (current
-release 0.52.1, 2026-11-15). The remaining work is user/field-gated
-(RT-6 pinned-game observation, the AP-11 campaign, the Deck/Proton
-acceptance). The older AP/WP plans record completed implementation
-history; this document defines the next work.
+current catalog baseline is `blocked-catalog-luacall-binding` /
+`blocked-catalog-0523-great-circle`: 193 blocked of 117,809 plan
+entries, 151/151 tables load, zero load errors (current release
+0.52.5, 2026-11-27). The remaining work is user/field-gated (RT-6
+pinned-game observation - the most immediate item is the Great Circle
+crash confirmation: the WER dumps + the 0.31-vs-0.52.5 A/B run after
+the 0.52.5 scan-abort fix - plus the AP-11 campaign and the
+Deck/Proton acceptance). The older AP/WP plans record completed
+implementation history; this document defines the next work.
 [TRACKING.md](TRACKING.md) is the status ledger.
 
 ## Outcome and measurement
@@ -45,10 +49,13 @@ defines this scope and the evidence method.
 
 The existing 42/42 feature matrix covers the **30 synthetic pinned cases**;
 it is not a 100% result for the original reference corpus. The current
-original-table catalog is **114,926 supported (58,950 staged) and 2,698
-blocked out of 117,624 plan entries**, with one whole-table legacy-binary
-read error, from the 2026-10-20 post-Wave-4 run. The AP-11 synthetic
-campaign has **0/6,143 confirmed game effects**. These are separate metrics.
+original-table catalog is **117,616 supported and 193 blocked out of
+117,809 plan entries**, with all 151 paths loading and zero load errors
+(baseline `blocked-catalog-0523-great-circle`, 2026-11-26, zero delta vs
+`blocked-catalog-luacall-binding`; the 2026-10-20 post-Wave-4 baseline
+was 114,926 supported / 2,698 blocked of 117,624 with one whole-table
+legacy-binary read error). The AP-11 synthetic campaign has
+**0/6,143 confirmed game effects**. These are separate metrics.
 The 151 paths include duplicate bytes; report both path and distinct-hash
 coverage. Re-run the catalog on the exact 0.16 source with a fixed process
 manifest before changing code, since the catalog is local-only evidence.

@@ -1,6 +1,6 @@
 # CT2Trainer: independent runtime and redistribution
 
-Status: November 23, 2026 (0.52.1).
+Status: 2026-12-08 (0.52.5).
 
 CT2Trainer independently implements the CT converter and Windows trainer.
 Its build and exported source use no CE implementation, patched Lua DLL, resources,
@@ -14,12 +14,13 @@ execution support. Measured attainment, open points and the verified
 integration boundary are summarized in
 [native-verification.md](native-verification.md) and
 [native-semantic-denominator.md](native-semantic-denominator.md).
-The 0.52.1 build includes the full release line: RT-3 through RT-5
+The 0.52.5 build includes the full release line: RT-3 through RT-5
 complete, the 0.44-0.51 compatibility lanes, the Master Trainer
-(MT-1..MT-34) and the 0.47 code-signing package (verified
-end-to-end 2026-11-21, see the progress ledger). The full main suite
-passed 5,232 tests with 36 expected skips (2026-11-21); the 0.52.1
-in-build suite is 5,203/36. The 42/42 feature matrix is measured over
+(MT-1..MT-34), the 0.47 code-signing package (verified
+end-to-end 2026-11-21, see the progress ledger) and the 0.52.5
+Great Circle scan-abort fix. The full main suite
+passed 5,271 tests with 36 expected skips (2026-11-27); the 0.52.5
+in-build suite is 5,271/36. The 42/42 feature matrix is measured over
 the 30-table synthetic corpus; the separate local-only static catalog
 of the full real reference corpus has 193 of 117,809 plan entries
 blocked (baseline `blocked-catalog-luacall-binding`; all 151/151 table

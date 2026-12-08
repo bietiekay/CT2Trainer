@@ -4,16 +4,19 @@ For a concise explanation of these measurements and the overall goal,
 see [Current status](../STATUS.md). Update it with this tracker whenever
 new evidence changes a count, gate, build or next step.
 
-## Current decision (2026-10-20)
+## Current decision (2026-10-20, refreshed 2026-12-08)
 
 The active objective is [100% support of the local reference tables](reference-table-100-roadmap.md).
 The 0.16 Wave-4 package set is complete. The 42/42 feature matrix proves
 coverage of the 30 pinned **synthetic** cases, not the 151 original-table
 paths (143 distinct hashes). The latest local-only original-table catalog
-has 2,698 blocked of 117,624 plan entries and one legacy-binary load
-error. The figures below describing earlier waves and old `ready` package
-states are historical baselines; use the goals and queue immediately below
-for active work. No original table contents enter the repository.
+has 193 blocked of 117,809 plan entries (baseline
+`blocked-catalog-0523-great-circle`, 2026-11-26, zero delta vs
+`blocked-catalog-luacall-binding`); all 151 paths load with zero load
+errors, and the current release is 0.52.5 (2026-11-27). The figures below
+describing earlier waves and old `ready` package states are historical
+baselines; use the goals and queue immediately below for active work. No
+original table contents enter the repository.
 
 ### Active goals
 
@@ -116,6 +119,29 @@ game-facing action.
   (58,950 staged) / 2,698 blocked, post-Wave-4 catalog 2026-10-20,
   reproduced per table by the RT-1 re-run on the 0.16 source,
   2026-10-21).
+- Documentation refresh to the 0.52.5 state (2026-12-08, no release
+  cut, no catalog movement, no code change): the full documentation
+  set was brought up to the current 0.52.5 state (README current
+  status + verification status, AGENTS "Latest verified build",
+  STATUS header + achievement table + the leftover 0.52.1-era
+  chain marker, this tracker's Current decision + the 0.31-era
+  chain bullet, the roadmap status line + catalog snapshot, the
+  native-progress status header + Confirmed-state chain +
+  Version / Test-suite / Latest-verified-build rows + the
+  0.52.5 record wording + section 4, and the status stamps of
+  usage / build / native-runtime / native-verification /
+  documentation-README / derivation / ce-feature-parity /
+  semantic-denominator / ap11-campaign / new-table-candidates /
+  runtime-parity / deck-compatibility-matrix / master_trainer-UI
+  / plans-README (the second pass after the repo-wide sweep); the new
+  field observation of 2026-11-29 (the 0.52.2 clean start without
+  the game running, no crash data; the saved wishes survived the
+  2026-11-24 crash sessions) is recorded there and in the 0.52.5
+  Great Circle case section; VERSION / CHANGELOG unchanged (a cut
+  would be 0.52.6); full main suite 5,271 OK / 36 expected skips at
+  the 0.52.5 content (`1595bae`) - the refresh changes no code; see
+  the ledger section 'Full documentation refresh to the 0.52.5 state
+  (2026-12-08, no release cut)' in `documentation/native-progress.md`.
 - Documentation / README refresh to the 0.52.1 state (2026-11-23, no
   release cut, no catalog movement): the full documentation set, the
   READMEs and the master-trainer review documents were brought up to
@@ -3229,7 +3255,9 @@ game-facing action.
   (49,658,473 bytes; the frozen `CT2Trainer-Master.exe` sha256
   `c12dcea5bb8a609dae4df36f44827ab5269c9e1015cb723067ed98dc100bf99b`,
   16,929,732 bytes, ships next to the converter).
-- Latest verified release: 0.31, build
+- Historical release-chain snapshot (2026-11-05 era; the
+  release line has moved on to 0.52.5, 2026-11-27): the
+  latest verified release at that time was 0.31, build
   `native-20261105T080853Z-2e7f50a5` (cut from `main` @ `2def12f`,
   2026-11-05), in-build suite 4,414 OK / 30 expected skips,
   `ce_inputs: []`, `runtime_unverified` deliberately kept per gate;

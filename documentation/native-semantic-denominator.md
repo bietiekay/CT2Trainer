@@ -1,7 +1,7 @@
 # Native semantic denominator (AP-10)
 
-**Current run:** `w4b4-case30-20261020081722Z` · **Status:** November 23, 2026
-(0.52.1). **Current artifacts:** `gap_inventory/inventory.json`,
+**Current run:** `w4b4-case30-20261020081722Z` · **Status:** 2026-12-08
+(0.52.5). **Current artifacts:** `gap_inventory/inventory.json`,
 `gap_inventory/gap-report.json`, `gap_inventory/feature-coverage.json`, and
 `gap_inventory/ap11-campaign.json` (30 pinned synthetic tables; 6,143 expected
 actions). Feature coverage is 42/42 in-scope features (100%; 7,475/7,475

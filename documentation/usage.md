@@ -1,6 +1,6 @@
 # CT2Trainer usage guide
 
-Status: November 23, 2026 (0.52.1).
+Status: 2026-12-08 (0.52.5).
 
 This guide describes the product behavior of CT2Trainer, the independent
 CT converter and Windows trainer, for private own use. The feature matrix covers 42/42 in-scope features over 30 pinned synthetic tables (6,143 expected actions); this does not establish support for the full real reference corpus, where 193 of 117,809 plan entries remain blocked in the local-only static catalog (baseline `blocked-catalog-luacall-binding`; all 151/151 table paths load, every remaining row covered by a documented gate or a 0.44-0.51 ratification lane). AP-11 has 0 confirmed real-game actions, and runtime acceptance remains `runtime_unverified: true`. It is self-contained: no development ledgers are referenced.

@@ -4,7 +4,7 @@ Status: **2026-11-23 current manifest** — 30 pinned synthetic tables,
 6,143 expected actions, 0 confirmed real-game effects (run
 `w4b4-case30-20261020081722Z`; `gap_inventory/ap11-campaign.json`). The
 feature matrix is complete at 42/42 and 7,475/7,475 action-weighted;
-AP-11 remains a separate open goal (current release 0.52.1, 2026-11-15).
+AP-11 remains a separate open goal (current release 0.52.5, 2026-11-27).
 The 13-table/5,967-action plan and
 its older run-specific details below are historical snapshots, retained
 for audit context; the committed manifest is authoritative for current

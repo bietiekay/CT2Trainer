@@ -1,6 +1,6 @@
 # CT2Trainer derivation and design intent
 
-Status: November 23, 2026 (0.52.1; current corpus run `w4b4-case30-20261020081722Z`).
+Status: 2026-12-08 (0.52.5; current corpus run `w4b4-case30-20261020081722Z`).
 
 This document explains why the CT2Trainer Native edition exists, how it was
 derived from the public Cheat Engine contract without using CE
