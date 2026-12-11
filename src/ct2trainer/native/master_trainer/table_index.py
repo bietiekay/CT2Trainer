@@ -42,6 +42,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+from ..atomic_files import atomic_write_bytes
 
 INDEX_SCHEMA = 1
 INDEX_SET_SCHEMA = 2
@@ -572,9 +573,8 @@ def load_index(path: str | Path) -> TableIndex:
 
 
 def save_index(index: TableIndex, path: str | Path) -> None:
-    path = Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(index_to_bytes(index))
+    atomic_write_bytes(path, index_to_bytes(index),
+                       validate_existing=index_from_bytes)
 
 
 # -- MT-26 (0.34) multi-root set persistence ----------------------------------
@@ -730,6 +730,5 @@ def load_index_set(path: str | Path) -> "RootIndexSet":
 
 
 def save_index_set(index_set: "RootIndexSet", path: str | Path) -> None:
-    path = Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(index_set_to_bytes(index_set))
+    atomic_write_bytes(path, index_set_to_bytes(index_set),
+                       validate_existing=index_set_from_bytes)

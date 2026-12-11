@@ -49,6 +49,7 @@ import hashlib
 import json
 import re
 from pathlib import Path
+from ..atomic_files import atomic_write_bytes
 
 AUTOLOAD_DOC_NAME = "table-autoload.json"
 AUTOLOAD_SCHEMA = 1
@@ -228,9 +229,11 @@ def save_autoload_document(payload: dict, path) -> None:
     """Persist one document; the state home directory is created if
     needed (the master-state save discipline)."""
     _validate_autoload_dict(payload)
-    path = Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(autoload_document_to_bytes(payload))
+    try:
+        atomic_write_bytes(path, autoload_document_to_bytes(payload),
+                           validate_existing=autoload_document_from_bytes)
+    except OSError as exc:
+        raise AutoLoadRefusal(["table-autoload write refused: " + str(exc)]) from exc
 
 
 # ---------------------------------------------------------------------

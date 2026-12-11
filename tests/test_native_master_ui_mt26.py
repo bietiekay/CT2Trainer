@@ -217,6 +217,16 @@ class _Mt26Base(unittest.TestCase):
 class MultiRootAppTests(_Mt26Base):
     """MT-26 (0.34): the folder list + multi-root index of MasterApp."""
 
+    def test_refused_stored_index_is_visible_and_preserved(self):
+        path = self.state_home / "tables-index.json"
+        path.write_bytes(b"corrupt index")
+        app = self._app()
+        self.assertIn("TableIndexRefusal", app.index_refusal)
+        app.save_index()
+        self.assertEqual(path.read_bytes(), b"corrupt index")
+        window = self._window(app, self._multi_compiler())
+        self.assertIn("stored index refused", window._folder_label.cget("text"))
+
     def test_two_root_app_indexes_both_folders(self):
         app = self._app()
         self.assertEqual(app.folders,
@@ -483,6 +493,21 @@ class FolderManagerUiTests(_Mt26Base):
                          str(Path(app.folders[0]) / "a.ct"))
         self.assertEqual(window._row_key(rows["b.ct"]),
                          str(Path(app.folders[1]) / "b.ct"))
+
+    def test_same_relative_path_keeps_each_roots_live_status(self):
+        (self.other / "a.ct").write_text(CT_GAMEB, encoding="utf-8")
+        app = self._app()
+        window = self._window(app, self._multi_compiler())
+        # A drift in the second root must not repaint the first root's
+        # identically named table as changed.
+        self._stop_worker(app)
+        (self.other / "a.ct").write_text(CT_GAMEB + " ", encoding="utf-8")
+        window._render_tables()
+        tree = window._table_tree
+        rows = {values[1]: values for item in tree.get_children()
+                if (values := tree.item(item, "values"))[0] == "a.ct"}
+        self.assertEqual(rows[app.folders[0]][3], "ok")
+        self.assertEqual(rows[app.folders[1]][3], "changed")
 
     def test_the_row_key_stays_relative_in_a_single_root_session(self):
         app = self._app(two_roots=False)
