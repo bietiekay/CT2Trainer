@@ -1010,12 +1010,17 @@ class ProcessMemory:
                 self._require_alive()
                 region = self._query(cursor)
                 region_end = min(end, int(region.BaseAddress or 0) + region.RegionSize)
+                if not cursor < region_end <= end:
+                    raise ProcessMemoryError(
+                        "Module scan inventory did not make valid bounded progress.")
                 if region.State != MEM_COMMIT or region.Protect & PAGE_GUARD or region.Protect & 0xFF not in READABLE:
                     tail = b""
                     cursor = region_end
                     continue
                 while cursor < region_end:
                     broker_checkpoint()
+                    if time.monotonic() > deadline:
+                        raise ScanMiss("The module byte scan exceeded its time bound.")
                     length = min(SCAN_CHUNK_SIZE, region_end - cursor)
                     # 0.52.5 (Great Circle field fix): scan chunks abort on
                     # the first transient read failure instead of the 0.39
