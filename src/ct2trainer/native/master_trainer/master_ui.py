@@ -130,9 +130,10 @@ from __future__ import annotations
 
 import time
 import tkinter as tk
+import webbrowser
 from tkinter import filedialog, messagebox, ttk
 
-from ... import __version__
+from ... import REPO_URL, __version__
 from ..ui import (BG, BG_HEADER, BG_CARD, FG, FG_DIM, POLL_MS,
                   TrainerWindow, trainer_title)
 from ..engine import (TrainerEngine, StaleStateRecoverable,
@@ -151,6 +152,7 @@ from .master_state import (MASTER_STATE_SCHEMA, MASTER_STATE_FILENAME,
                            GRID_COLUMN_MODES, PINNED_TABLES_LIMIT,
                            RECENT_TABLES_LIMIT, VIEW_FILTER_MAX,
                            VIEW_STATUS_FILTERS, MasterState,
+                           MasterStateRefusal,
                            load_master_state, save_master_state)
 from .table_filter import (SORT_MODES, VIEW_MODES, UNBOUND_PROCESS_LABEL,
                            filter_tables, group_tables_by_process,
@@ -221,17 +223,19 @@ def ui_flow_text() -> str:
         "the whole waiting view (the table list no longer competes for "
         "window space), and going back rebuilds it.\n\n"
         "1) WAITING MODE\n"
-        "   Header, left to right: title; filter box (casefolded "
+        "   Header: title and Close; filter box (casefolded "
         "substring over table name AND bound process name); Status "
         "cycle (all / ok / attention - the live loadability filter, "
         "persisted); View cycle (list <-> process groups); Sort cycle "
-        "(name / process / status); the project link; Load table; "
+        "(name / process / status); Load table; "
         "Folders... (the folder manager: add / remove / set primary "
         "among the indexed table folders - several folders can be "
         "indexed at once, primary first); Rescan; UI flow (this "
         "window); State folder... (opens the persisted state home in "
         "the file manager); Debug log... (opens the trainer debug "
-        "log); Close.\n"
+        "log); the project link.  At narrow widths or high DPI, "
+        "UI flow, State folder, Debug log, the project link and "
+        "Recent table are available in More (Alt+M).\n"
         "   Below the header: the folder line (the primary folder, "
         "the total folder count with several indexed, and any scan "
         "problem), the meta line (table counts across the indexed "
@@ -260,7 +264,7 @@ def ui_flow_text() -> str:
         "no note exists).  In 'process' view the tables group under "
         "their bound process name (unbound last); group rows are "
         "display-only.\n"
-        "   Status bar, left to right: the status line (waiting for "
+        "   Status area: a wrapping status line (waiting for "
         "which process, last error); Attach mode toggle (auto/ask, "
         "persisted); Auto-rescan toggle (on/off, persisted - while "
         "on the folder is re-scanned every 30 s so added / changed "
@@ -275,6 +279,9 @@ def ui_flow_text() -> str:
         "load (re-arm auto-load after a deferred choice); Recent: "
         "<table> (one-click re-load, only when a recent table "
         "exists).\n"
+        "   The 11-column table has a horizontal scrollbar.  While "
+        "the table is focused, Alt+Left / Alt+Right moves it one "
+        "screen horizontally; the usual arrows still move among rows.\n"
         "   Keyboard: '/' focuses the filter; Esc clears it and returns "
         "focus to the list; F5 re-scans the indexed folders; arrow keys "
         "navigate "
@@ -452,8 +459,13 @@ class MasterApp:
         index_path = Path(self.state_home) / "tables-index.json"
         try:
             stored_set = load_index_set(index_path)
-        except Exception:
+            self.index_refusal = None
+        except FileNotFoundError:
             stored_set = RootIndexSet()
+            self.index_refusal = None
+        except Exception as exc:
+            stored_set = RootIndexSet()
+            self.index_refusal = type(exc).__name__ + ": " + str(exc)
         stored_by_root = {ix.root.casefold(): ix for ix in stored_set.indexes}
         indexes: list = []
         changes: list = []
@@ -473,8 +485,13 @@ class MasterApp:
         # MT-10/11 (0.25): stored preferences (last explicitly loaded
         # table, attach mode) from the master-state document; an absent
         # or refused document means the documented defaults.
-        state = load_master_state(Path(self.state_home)
-                                  / MASTER_STATE_FILENAME)
+        try:
+            state = load_master_state(Path(self.state_home)
+                                      / MASTER_STATE_FILENAME, strict=True)
+            self.state_refusal = None
+        except MasterStateRefusal as exc:
+            state = None
+            self.state_refusal = str(exc)
         self.last_table = state.last_table if state is not None else None
         self.attach_mode = (state.attach_mode if state is not None
                             else ATTACH_MODE_AUTO)
@@ -594,13 +611,15 @@ class MasterApp:
         from pathlib import Path
         return Path(self.state_home) / MASTER_STATE_FILENAME
 
-    def persist_state(self) -> None:
+    def persist_state(self) -> bool:
         """Remember the current table folders plus the MT-10/11/15/16/18
         preferences (last explicit table, attach mode, rolling recent
         tables, waiting-view filter/sort/display mode, pin set) for the
         next start (best effort, like the index persistence).  MT-26
         (0.34): ``table_folders`` carries the indexed folders in user
         order (primary first); ``last_folder`` mirrors the primary."""
+        if self.state_refusal is not None:
+            return False
         try:
             save_master_state(MasterState(
                 MASTER_STATE_SCHEMA,
@@ -620,7 +639,8 @@ class MasterApp:
                 window_geometry=self.window_geometry),
                 self.state_path())
         except Exception:
-            pass
+            return False
+        return True
 
     def _manual_only_shas(self) -> set:
         """MT-29 (0.39): the current manual-only policy set - the
@@ -933,10 +953,13 @@ class MasterApp:
         # MT-26 (0.34): persist the whole multi-root set (schema 2); a
         # single-root set is one root block in the array.
         from .table_index import save_index_set
+
+        if self.index_refusal is not None:
+            return
         try:
             save_index_set(self.index, self.index_path())
-        except Exception:
-            pass
+        except Exception as exc:
+            self.index_refusal = type(exc).__name__ + ": " + str(exc)
 
     def state_dir_for(self, plan) -> str | None:
         if self.state_dir_factory is not None:
@@ -1052,6 +1075,9 @@ class MasterWindow:
             self._window_size_spec = default_geometry_spec()
             self._geometry_reason = exc.detail
         self._build_waiting_view()
+        if self.app.state_refusal is not None:
+            self._set_status("Stored settings refused (" + self.app.state_refusal
+                             + "); file preserved. Move or repair it, then restart to save settings.")
         if self._geometry_reason is not None:
             self._set_status("Stored window geometry refused ("
                              + self._geometry_reason
@@ -1081,7 +1107,8 @@ class MasterWindow:
         # 1160x600, so a trainer return keeps the window where the
         # user left it.
         self.root.geometry(self._window_size_spec)
-        self.root.minsize(900, 420)
+        scaling = float(self.root.tk.call("tk", "scaling"))
+        self.root.minsize(900, max(420, round(420 * scaling / 1.33)))
         # MT-19 (0.29): every waiting-view widget lives in this single
         # container.  Entering the trainer destroys the container, so
         # the table list and its chrome stop competing for window
@@ -1090,22 +1117,49 @@ class MasterWindow:
         # back.
         self._waiting_frame = tk.Frame(self.root, bg=BG)
         self._waiting_frame.pack(fill="both", expand=True)
-        header = tk.Frame(self._waiting_frame, bg=BG_HEADER, height=44,
-                          padx=12)
+        header = tk.Frame(self._waiting_frame, bg=BG_HEADER, padx=12,
+                          pady=4)
         header.pack(fill="x")
-        header.pack_propagate(False)
-        tk.Label(header, text=master_title(), bg=BG_HEADER, fg=FG,
+        title_row = tk.Frame(header, bg=BG_HEADER)
+        title_row.pack(fill="x")
+        filter_row = tk.Frame(header, bg=BG_HEADER)
+        filter_row.pack(fill="x")
+        action_row = tk.Frame(header, bg=BG_HEADER)
+        action_row.pack(fill="x")
+        utility_row = tk.Frame(header, bg=BG_HEADER)
+        utility_row.pack(fill="x")
+        self._utility_row = utility_row
+        self._toolbar_compact = False
+        tk.Label(title_row, text=master_title(), bg=BG_HEADER, fg=FG,
                  font=("Segoe UI", 13, "bold"), anchor="w").pack(
             side="left", fill="x", expand=True)
 
         def button(parent, label, action, **kw):
             style = {"bg": "#2a3547", "fg": FG, "activebackground": "#3a4a63",
-                     "activeforeground": FG, "font": ("Segoe UI", 12),
-                     "height": 2, "pady": 4}
+                     "activeforeground": FG, "font": ("Segoe UI", 11),
+                     "height": 1, "pady": 2}
             style.update(kw)
             return tk.Button(parent, text=label, command=action, **style)
 
-        button(header, "Close", self.close).pack(side="right")
+        button(title_row, "Close", self.close).pack(side="right")
+        self._more_button = tk.Menubutton(
+            title_row, text="More… (Alt+M)", takefocus=1,
+            bg="#2a3547", fg=FG, activebackground="#3a4a63",
+            activeforeground=FG, font=("Segoe UI", 11), padx=8, pady=2)
+        self._more_menu = tk.Menu(self._more_button, tearoff=False)
+        self._more_menu.add_command(label="UI flow", command=self._open_ui_flow)
+        self._more_menu.add_command(label="State folder…",
+                                    command=self._open_state_folder)
+        self._more_menu.add_command(label="Debug log…",
+                                    command=self._open_debug_log)
+        self._more_menu.add_command(label="Project page",
+                                    command=lambda: webbrowser.open(REPO_URL))
+        if self.app.recent_tables:
+            self._more_menu.add_command(label="Recent table",
+                                        command=self._load_recent_table)
+        self._more_button.configure(menu=self._more_menu)
+        self._more_button.pack(side="right", padx=(0, 8))
+        self.root.bind("<Alt-m>", self._open_more_menu)
         # MT-30 (0.39): the reliability observability quick access -
         # the persisted state home (the documents, the forced-
         # recovery archives from the 0.38 --force start) and the
@@ -1113,31 +1167,31 @@ class MasterWindow:
         # the folder / file does not exist or no opener is
         # available; master-only, the standalone header stays
         # byte-identical).
-        button(header, "Debug log…", self._open_debug_log).pack(
+        button(utility_row, "Debug log…", self._open_debug_log).pack(
             side="right", padx=(0, 8))
-        button(header, "State folder…", self._open_state_folder).pack(
+        button(utility_row, "State folder…", self._open_state_folder).pack(
             side="right", padx=(0, 8))
         # MT-20 (0.29): the read-only in-app UI-flow reference (the
         # same content as the reviewable UI.md next to this module).
-        button(header, "UI flow", self._open_ui_flow).pack(
+        button(utility_row, "UI flow", self._open_ui_flow).pack(
             side="right", padx=(0, 8))
-        button(header, "Rescan", self._rescan).pack(side="right", padx=(0, 8))
+        button(action_row, "Rescan", self._rescan).pack(side="right", padx=(0, 8))
         # MT-26 (0.34): the folder manager (several indexed table
         # folders; add / remove / set primary) replaces the single
         # "Change folder" picker.
-        button(header, "Folders…", self._open_folder_manager).pack(
+        button(action_row, "Folders…", self._open_folder_manager).pack(
             side="right", padx=(0, 8))
         # MT-10 (0.25): explicit table load (loads even while the bound
         # process is not running; the engine then waits for it).
-        button(header, "Load table", self._open_table_load_picker).pack(
+        button(action_row, "Load table", self._open_table_load_picker).pack(
             side="right", padx=(0, 8))
-        repo_link(header, bg=BG_HEADER, fg=FG).pack(side="right", padx=(0, 16))
-        # MT-13 (0.26): the waiting-view filter + sort cycle.  Packed
-        # after the repo link, i.e. left of it in the header row.  The
+        repo_link(utility_row, bg=BG_HEADER, fg=FG).pack(
+            side="right", padx=(0, 16))
+        # MT-13 (0.26): the waiting-view filter + sort cycle.  The
         # filter/sort/view values are restored from the persisted
         # master-state document (schema 4, MT-16) and re-persisted on
         # every change.
-        self._sort_btn = tk.Button(header, text="Sort: " + self._sort_mode,
+        self._sort_btn = tk.Button(filter_row, text="Sort: " + self._sort_mode,
                                    command=self._cycle_sort,
                                    bg="#2a3547", fg=FG,
                                    activebackground="#3a4a63",
@@ -1146,10 +1200,10 @@ class MasterWindow:
                                    relief="raised", padx=8, pady=2)
         self._sort_btn.pack(side="right", padx=(0, 8))
         # MT-17 (0.27): the waiting-view display mode cycle (flat list
-        # vs grouped by bound process name), between the sort button
-        # and the filter entry; persisted like the other view settings
+        # vs grouped by bound process name), in the filter row; persisted
+        # like the other view settings
         # (MT-16).
-        self._view_btn = tk.Button(header,
+        self._view_btn = tk.Button(filter_row,
                                    text="View: " + self._view_mode,
                                    command=self._cycle_view,
                                    bg="#2a3547", fg=FG,
@@ -1159,10 +1213,10 @@ class MasterWindow:
                                    relief="raised", padx=8, pady=2)
         self._view_btn.pack(side="right", padx=(0, 8))
         # MT-23 (0.31): the waiting-view status-filter cycle (all /
-        # ok / attention), between the view button and the filter
-        # entry; persisted like the other view settings (MT-16,
+        # ok / attention), in the filter row; persisted like the other
+        # view settings (MT-16,
         # schema 6).  "" shows as "all".
-        self._status_btn = tk.Button(header,
+        self._status_btn = tk.Button(filter_row,
                                      text="Status: "
                                      + (self._status_filter or "all"),
                                      command=self._cycle_status_filter,
@@ -1172,11 +1226,13 @@ class MasterWindow:
                                      font=("Segoe UI", 11),
                                      relief="raised", padx=8, pady=2)
         self._status_btn.pack(side="right", padx=(0, 8))
-        self._filter_entry = tk.Entry(header, width=30,
+        self._filter_entry = tk.Entry(filter_row, width=18,
                                       font=("Segoe UI", 11),
                                       bg="#10151f", fg=FG,
                                       insertbackground=FG, relief="flat")
-        self._filter_entry.pack(side="right", padx=(0, 4))
+        self._filter_entry.pack(side="left", fill="x", expand=True,
+                                padx=(0, 4))
+        header.bind("<Configure>", self._on_waiting_header_configure)
         # Restore the session query (survives the trainer round-trip).
         self._filter_entry.insert(0, self._filter_query)
         self._filter_entry.bind("<KeyRelease>", self._on_filter_edit)
@@ -1207,6 +1263,8 @@ class MasterWindow:
 
         frame = ttk.Frame(self._waiting_frame, padding=8)
         frame.pack(fill="both", expand=True)
+        frame.columnconfigure(0, weight=1)
+        frame.rowconfigure(0, weight=1)
         # MT-15 (0.26): the waiting-view tree carries the indexed size /
         # modified columns plus the Last-used feed of the recent list.
         # MT-24 (0.32): the Entries / Blocked columns carry the
@@ -1236,7 +1294,9 @@ class MasterWindow:
                                   ("last_used", "Last used", 150),
                                   ("note", "Note", 160)):
             self._table_tree.heading(name, text=text)
-            self._table_tree.column(name, width=width, anchor="w")
+            self._table_tree.column(
+                name, width=round(width * max(1.0, scaling / 1.33)),
+                anchor="w", stretch=False)
         # MT-23 (0.31): the live status color coding - the default
         # colors for ok / running rows, an amber warning for a table
         # that changed since the last scan, and an error red for a
@@ -1247,8 +1307,14 @@ class MasterWindow:
                                        foreground="#ff7b72")
         scroll = ttk.Scrollbar(frame, orient="vertical",
                                command=self._table_tree.yview)
-        self._table_tree.configure(yscrollcommand=scroll.set)
-        self._table_tree.pack(side="left", fill="both", expand=True)
+        self._table_hscroll = ttk.Scrollbar(
+            frame, orient="horizontal", command=self._table_tree.xview,
+            takefocus=1)
+        self._table_tree.configure(yscrollcommand=scroll.set,
+                                   xscrollcommand=self._table_hscroll.set)
+        self._table_tree.grid(row=0, column=0, sticky="nsew")
+        scroll.grid(row=0, column=1, sticky="ns")
+        self._table_hscroll.grid(row=1, column=0, sticky="ew")
         # MT-10 (0.25): right-click a row to load that table explicitly.
         self._table_tree.bind("<Button-3>", self._table_context_menu)
         # MT-14 (0.26): double-click or Enter loads the selected row
@@ -1257,19 +1323,28 @@ class MasterWindow:
         self._table_tree.bind("<Double-1>", self._table_double_click)
         self._table_tree.bind("<Return>", self._table_return)
         self._table_tree.bind("<KP_Enter>", self._table_return)
-        scroll.pack(side="right", fill="y")
+        self._table_tree.bind("<Alt-Left>",
+                              lambda _event: self._scroll_table_horizontal(-1))
+        self._table_tree.bind("<Alt-Right>",
+                              lambda _event: self._scroll_table_horizontal(1))
 
         self._status_var = tk.StringVar(self.root, value="Scanning…")
-        status = tk.Frame(self._waiting_frame, bg=BG, height=40, padx=12)
+        status = tk.Frame(self._waiting_frame, bg=BG, padx=12, pady=4)
         status.pack(fill="x")
-        status.pack_propagate(False)
-        tk.Label(status, textvariable=self._status_var, anchor="w",
-                 justify="left", wraplength=900, bg=BG, fg=FG,
-                 font=("Segoe UI", 11)).pack(side="left", fill="x", expand=True)
+        self._status_label = tk.Label(
+            status, textvariable=self._status_var, anchor="w",
+            justify="left", bg=BG, fg=FG, font=("Segoe UI", 11),
+            wraplength=876)
+        self._status_label.pack(fill="x")
+        status.bind("<Configure>", self._on_waiting_status_configure)
+        status_top = tk.Frame(status, bg=BG)
+        status_top.pack(fill="x")
+        status_bottom = tk.Frame(status, bg=BG)
+        status_bottom.pack(fill="x")
         # MT-11 (0.25): the persisted attach-mode toggle (auto/ask).
-        self._attach_mode_btn = button(status, "Attach: "
+        self._attach_mode_btn = button(status_top, "Attach: "
                                        + self.app.attach_mode,
-                                       self._toggle_attach_mode, width=14)
+                                       self._toggle_attach_mode)
         self._attach_mode_btn.pack(side="right")
         # MT-25 (0.33): the persisted auto-rescan toggle.  Packed after
         # the attach button so it sits directly to its left.  While on,
@@ -1277,34 +1352,33 @@ class MasterWindow:
         # AUTO_RESCAN_INTERVAL_SECONDS (paused while a trainer is
         # attached; a manual rescan or folder change restarts the
         # interval clock).
-        self._auto_rescan_btn = button(status, "Auto-rescan: "
+        self._auto_rescan_btn = button(status_top, "Auto-rescan: "
                                         + ("on" if self.app.auto_rescan
                                            else "off"),
-                                        self._toggle_auto_rescan,
-                                        width=16)
+                                        self._toggle_auto_rescan)
         self._auto_rescan_btn.pack(side="right", padx=(0, 8))
         # MT-32 (0.43): the persisted minimize-to-tray toggle, packed
         # directly to the left of the auto-rescan toggle.  A refused
         # start (non-Windows platform, missing icon, failed Win32
         # call) lands in the status line - never a dialog - and the
         # flag stays unchanged.
-        self._tray_btn = button(status, "Tray: "
+        self._tray_btn = button(status_bottom, "Tray: "
                                         + ("on" if self.app.tray_minimize
                                            else "off"),
-                                        self._toggle_tray, width=12)
+                                        self._toggle_tray)
         self._tray_btn.pack(side="right", padx=(0, 8))
         # MT-20 (0.29): the retry-load re-arm moves into the status bar
         # next to the other waiting controls (it used to be a separate
         # root-level button below the status strip, easy to miss).
-        self._retry_btn = button(status, "Retry load", self._retry, width=12)
+        self._retry_btn = button(status_bottom, "Retry load", self._retry)
         self._retry_btn.pack(side="right", padx=(0, 8))
         # MT-15 (0.26): one-click re-load of the most recent table
         # (built per waiting-view build; the list only changes while a
         # trainer session runs, i.e. while this view is not visible).
         if self.app.recent_tables:
-            self._recent_btn = button(status, "Recent: "
+            self._recent_btn = button(status_bottom, "Recent: "
                                       + self.app.recent_tables[0][0],
-                                      self._load_recent_table, width=28)
+                                      self._load_recent_table)
             self._recent_btn.pack(side="right", padx=(0, 8))
         else:
             self._recent_btn = None
@@ -1327,6 +1401,43 @@ class MasterWindow:
         # the "analyzing N table(s)" figure is visible at a glance.
         if self._meta_label is not None:
             self._meta_label.configure(text=self._meta_text())
+
+    def _on_waiting_header_configure(self, event):
+        """Keep secondary actions reachable when width or DPI is tight."""
+        if self._waiting_frame is None:
+            return
+        scaling = float(self.root.tk.call("tk", "scaling"))
+        compact = event.width < 1080 or scaling >= 1.6
+        if compact == self._toolbar_compact:
+            return
+        self._toolbar_compact = compact
+        if compact:
+            self._utility_row.pack_forget()
+            if self._recent_btn is not None:
+                self._recent_btn.pack_forget()
+        else:
+            self._utility_row.pack(fill="x")
+            if self._recent_btn is not None:
+                self._recent_btn.pack(side="right", padx=(0, 8))
+
+    def _on_waiting_status_configure(self, event):
+        if self._status_label is not None:
+            length = max(200, event.width - 24)
+            if int(self._status_label.cget("wraplength")) != length:
+                self._status_label.configure(wraplength=length)
+
+    def _open_more_menu(self, _event=None):
+        if self._waiting_frame is None:
+            return "break"
+        button = self._more_button
+        button.focus_set()
+        self._more_menu.post(button.winfo_rootx(),
+                             button.winfo_rooty() + button.winfo_height())
+        return "break"
+
+    def _scroll_table_horizontal(self, direction: int):
+        self._table_tree.xview_scroll(direction, "pages")
+        return "break"
 
     def _teardown_waiting_view(self):
         """MT-19 (0.29): remove the waiting view from the shared root.
@@ -1363,10 +1474,12 @@ class MasterWindow:
             self._waiting_frame.destroy()
             self._waiting_frame = None
         self._table_tree = None
+        self._table_hscroll = None
         self._folder_label = None
         self._meta_label = None
         self._running_label = None
         self._status_var = None
+        self._status_label = None
         self._attach_mode_btn = None
         self._retry_btn = None
         self._recent_btn = None
@@ -1374,6 +1487,10 @@ class MasterWindow:
         self._sort_btn = None
         self._view_btn = None
         self._status_btn = None
+        self._utility_row = None
+        self._more_button = None
+        self._more_menu = None
+        self.root.unbind("<Alt-m>")
 
     def _open_ui_flow(self):
         """MT-20 (0.29): the read-only in-app UI-flow reference.
@@ -1481,6 +1598,9 @@ class MasterWindow:
                 err for _root, err in sorted(errors.items(),
                                              key=lambda item: item[0].casefold()))
             text += "  (scan problem: " + detail + ")"
+        if self.app.index_refusal is not None:
+            text += ("  (stored index refused: " + self.app.index_refusal
+                     + "; file preserved; move or repair it, then restart)")
         return text
 
     def _meta_text(self) -> str:
@@ -1604,12 +1724,12 @@ class MasterWindow:
         # row color tag and the attention detail.  A file that drifted
         # since the last scan surfaces here with the same facts the
         # MT-9 gate proves at load time.
-        statuses = {entry.relative_path: self._row_status(entry)
+        statuses = {self.app.entry_key(entry): self._row_status(entry)
                     for entry in rows}
         if self._view_mode != "process":
             for entry in rows:
                 self._insert_table_row("", entry, pids_by_key, recent_at,
-                                       statuses[entry.relative_path],
+                                       statuses[self.app.entry_key(entry)],
                                        analysis_by_sha, notes_by_sha)
             return
         for label, group in group_tables_by_process(rows):
@@ -1623,7 +1743,7 @@ class MasterWindow:
             for entry in group:
                 self._insert_table_row(parent, entry, pids_by_key,
                                        recent_at,
-                                       statuses[entry.relative_path],
+                                       statuses[self.app.entry_key(entry)],
                                        analysis_by_sha, notes_by_sha)
 
     def _insert_table_row(self, parent: str, entry, pids_by_key: dict,
@@ -2050,6 +2170,9 @@ class MasterWindow:
         names = orch.bound_process_names
         base = ("Waiting for one of: " + (", ".join(names) if names
                  else "(no table binds a process name yet)"))
+        if self.app.state_refusal is not None:
+            return ("Stored settings refused (" + self.app.state_refusal
+                    + "); file preserved. Move or repair it, then restart to save settings.")
         if orch.last_error:
             return base + "  |  last: " + orch.last_error
         if orch.last_tick_detail:
@@ -3549,7 +3672,14 @@ def run_master(folder=None, *, state_home: str | None = None,
     """
     from pathlib import Path
     home = state_home or _default_state_home()
-    stored = load_master_state(Path(home) / MASTER_STATE_FILENAME)
+    try:
+        stored = load_master_state(Path(home) / MASTER_STATE_FILENAME,
+                                   strict=True)
+    except MasterStateRefusal as exc:
+        stored = None
+        print("Stored settings refused (" + str(exc)
+              + "); file preserved. Move or repair it, then restart to save settings.",
+              flush=True)
     if folder is not None:
         folder = Path(folder)
         if not folder.is_dir():
