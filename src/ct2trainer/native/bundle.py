@@ -180,7 +180,7 @@ def build_trainer(plan: dict, output: str | Path, template: str | Path | None = 
         _publish_one(temporary, target, force=force)
         try:
             _publish_one(report_temporary, report_path, force=force)
-        except Exception as publish_error:
+        except Exception:
             try:
                 if previous_exe is None:
                     target.unlink()
@@ -190,7 +190,7 @@ def build_trainer(plan: dict, output: str | Path, template: str | Path | None = 
                 raise RuntimeError(
                     "trainer publication rollback failed; inspect output artifacts"
                 ) from rollback_error
-            raise publish_error
+            raise
     finally:
         if os.path.exists(temporary):
             os.unlink(temporary)
