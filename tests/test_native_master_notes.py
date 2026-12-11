@@ -376,9 +376,11 @@ class NotesStoreTests(unittest.TestCase):
         self.assertEqual(self.store.document(),
                          {"schema": NOTES_SCHEMA, "tables": {}})
         self.assertIsNone(self.store.get(_sha(1)))
-        # A refused document never breaks the next save.
-        self.store.set_note(_sha(1), "n", [])
-        self.assertEqual(self.store.get(_sha(1))["note"], "n")
+        # A refused document stays byte-exact until the user repairs it.
+        with self.assertRaises(NotesRefusal):
+            self.store.set_note(_sha(1), "n", [])
+        self.assertEqual((self.home / NOTES_DOC_NAME).read_text(
+            encoding="utf-8"), "garbage")
 
 
 # ---------------------------------------------------------------------

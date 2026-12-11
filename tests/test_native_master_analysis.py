@@ -507,6 +507,23 @@ class AnalysisWorkerTests(unittest.TestCase):
         self.assertEqual(entry["blocked_reasons"],
                          {"r-one": 2, "r-two": 1})
 
+    def test_refused_cache_is_preserved_without_killing_the_worker(self):
+        self.app.analysis_store.path.write_bytes(b"corrupt cache")
+
+        def compiler(relative_path, process_name):
+            sha = "a" * 64 if relative_path == "a.ct" else "b" * 64
+            return _plan(sha, [])
+
+        worker = self._worker(compiler)
+        worker.start()
+        worker.enqueue("a.ct", "a" * 64, "GameA.exe")
+        worker.enqueue("b.ct", "b" * 64, "GameB.exe")
+        self.assertEqual(len(_wait_results(worker, 2)), 2)
+        self.assertTrue(worker._thread.is_alive())
+        self.assertIn("AnalysisRefusal", worker.last_store_error)
+        self.assertEqual(self.app.analysis_store.path.read_bytes(),
+                         b"corrupt cache")
+
     def test_a_compile_failure_is_a_named_failed_entry(self):
         def compiler(relative_path, process_name):
             raise ValueError("boom")

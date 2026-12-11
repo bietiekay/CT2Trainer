@@ -12,6 +12,21 @@ coverage, original-table static coverage and observed effect separate.
 Do not report the reference-table goal as complete from the 42/42
 synthetic matrix or carry stale counts into this overview.
 
+**2026-12-11 handoff:** The current release remains 0.52.5 (build
+`native-20261127T153032Z-826c36d0` from `1595bae`). The unreleased
+`codex/post-0525-quality` branch through source `77bc00f` contains
+WIN-1, REL-1, RES-1, MT-35 and the review corrections. Integrated source
+run `review-full-suite-final` (2026-12-11) ran 5,305 tests, OK with 36
+expected skips. No new game or platform field observation was recorded.
+Source audit `blocked-catalog-post-0525` on `1e6dc8c`
+(2026-12-11; three local `catalog-030-details-spec-{1,2,3}.json` chunks)
+reconfirmed 151/151 paths, 143 distinct hashes, 117,616 supported and
+193 blocked of 117,809 plan entries, zero aggregate delta against
+`blocked-catalog-0523-great-circle` (2026-11-26); the 42/42 matrix is
+synthetic and AP-11 observed effects remain 0/6,143. Read `STATUS.md` and
+`plans/next-implementation-roadmap.md` for current gates; the release
+history below is retained as dated evidence.
+
 **Active outcome (2026-10-26): 100% of the 151 local-only reference-table
 paths (143 distinct hashes) must load and support their intended behavior
 through an independent clean-room implementation.** 0.26 released

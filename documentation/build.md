@@ -81,10 +81,11 @@ claim.
 
 A field run (2026-11-14) hit Smart App Control (Windows Security)
 blocking the unsigned converter / master / generated trainers. Smart App
-Control blocks unsigned binaries by hash, has no per-app allow, and is a
-one-way off on Windows 11 - the durable fix is an Authenticode
-signature from a trusted-CA code-signing certificate (a self-signed
-certificate does not clear Smart App Control).
+Control offers no per-app allow. A valid Authenticode signature from a
+trusted code-signing provider is the publishing path (a self-signed
+certificate does not establish that trust). The re-enable path after
+turning Smart App Control off depends on the Windows update and device
+state; see [Microsoft's current FAQ](https://support.microsoft.com/en-us/windows/security/threat-malware-protection/smart-app-control-frequently-asked-questions).
 
 Signing is **optional and environment-only** (never persisted): when
 `CT2TRAINER_SIGN_PFX` (plus `CT2TRAINER_SIGN_PFX_PASSWORD`, optionally
@@ -101,6 +102,19 @@ refuses the build / generation fail-closed with the named
 stub is deliberately not signed (it is never run directly, and a
 certificate table after its `CT2BASE1` trailer would break the
 converter's template check).
+
+The post-0.52.5 source also accepts `CT2TRAINER_SIGN_CERT_SHA1`, a
+40-digit thumbprint of a current-user `My` store certificate with an
+accessible private key. Set it instead of the PFX variables; both
+identity paths together are refused. Store signing avoids a PFX password
+in SignTool's process arguments. The legacy PFX path still uses `/p`.
+
+The post-0.52.5 source checks the PE certificate-table structure and
+then calls `signtool verify /pa /all /tw /v` on the final converter,
+Master or generated trainer. Warnings and failures refuse publication;
+bounded verification evidence joins the signing report. The live
+trusted-certificate and clean-Windows Smart App Control launch gates
+remain open. Release 0.52.5 predates this check and was built unsigned.
 
 ## 4. Native full test suite (local)
 

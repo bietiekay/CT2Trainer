@@ -1,6 +1,6 @@
 # Documentation index
 
-Status: 2026-12-08 (0.52.5; current release build
+Status: 2026-12-11 review (0.52.5 remains the current release build
 `native-20261127T153032Z-826c36d0`, cut from `main` @ `1595bae`,
 2026-11-27). These files are the permanent project
 documentation for humans and further agents. All documents refer to the
@@ -31,6 +31,11 @@ is maintained in English.
 - [Native progress ledger](native-progress.md): confirmed state, measured
   numbers and the prioritized open work (binding result list, referenced by
   `AGENTS.md` and the continuation plan).
+- [Next implementation roadmap](../plans/next-implementation-roadmap.md):
+  ordered field, Windows signing/execution, quality and UI/UX gates after
+  the 0.52.5 release.
+- [2026-12-11 code review](code-review-2026-12-11.md): confirmed defects,
+  source fixes, test evidence and remaining risks.
 - [AP-11 game campaign](native-ap11-campaign.md): the real-game campaign
   manifest, per-table procedure, report format and ingestion tooling.
 - [Subagent lane rules](subagent-lane-rules.md): the operational contract

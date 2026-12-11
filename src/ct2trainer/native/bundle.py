@@ -9,6 +9,8 @@ import struct
 import sys
 import tempfile
 
+from .atomic_files import atomic_write_bytes
+
 MAGIC = b"CT2NATV1"
 TEMPLATE_MAGIC = b"CT2BASE1"
 MAX_PLAN_BYTES = 16 * 1024 * 1024
@@ -83,6 +85,31 @@ def template_path() -> Path:
     raise ValueError("Supply --template from a native build, or use the portable native converter.")
 
 
+def _publish_one(temporary: str, target: Path, *, force: bool) -> None:
+    """Publish one fully staged file with the existing no-clobber rule."""
+    if force:
+        os.replace(temporary, target)
+    elif sys.platform == "win32":
+        os.rename(temporary, target)  # refuses an existing Windows target
+    else:
+        os.link(temporary, target)  # POSIX no-overwrite publication
+
+
+def _stage_report(path: Path, payload: bytes) -> str:
+    descriptor, temporary = tempfile.mkstemp(
+        prefix=path.stem + "-", suffix=".tmp", dir=path.parent)
+    try:
+        with os.fdopen(descriptor, "wb") as stream:
+            stream.write(payload)
+            stream.flush()
+            os.fsync(stream.fileno())
+    except Exception:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
+        raise
+    return temporary
+
+
 def build_trainer(plan: dict, output: str | Path, template: str | Path | None = None,
                   *, force: bool = False, sign=None) -> tuple[Path, Path]:
     """Append a checked declarative plan to the independent PyInstaller template.
@@ -124,6 +151,7 @@ def build_trainer(plan: dict, output: str | Path, template: str | Path | None = 
     data = stub + payload + hashlib.sha256(payload).digest() + struct.pack("<Q", len(payload)) + MAGIC
     target.parent.mkdir(parents=True, exist_ok=True)
     fd, temporary = tempfile.mkstemp(prefix=target.stem + "-", suffix=".tmp", dir=target.parent)
+    report_temporary = None
     try:
         with os.fdopen(fd, "wb") as stream:
             stream.write(data)
@@ -132,27 +160,40 @@ def build_trainer(plan: dict, output: str | Path, template: str | Path | None = 
         signing = signer(temporary)
         if read_embedded_plan(temporary) != plan:
             raise ValueError("Trainer payload roundtrip failed.")
-        if force:
-            os.replace(temporary, target)
-        else:
-            if sys.platform == "win32":
-                os.rename(temporary, target)  # Windows: fails if destination exists, also on FAT/exFAT
-            else:
-                os.link(temporary, target)  # POSIX no-overwrite publication
-                os.unlink(temporary)
-    finally:
-        if os.path.exists(temporary):
-            os.unlink(temporary)
-    report = {"schema": "ct2trainer-build/v1", "engine": "ct2trainer",
+        published = Path(temporary).read_bytes()
+        report = {"schema": "ct2trainer-build/v1", "engine": "ct2trainer",
               "ce_payload": False, "signed": bool(signing.get("signed", False)),
               "table_sha256": plan["table_sha256"],
               "target_architecture": architecture, "controller_architecture": "x64",
               "template_sha256": hashlib.sha256(stub).hexdigest(),
               "plan_sha256": hashlib.sha256(payload).hexdigest(),
-              "exe_sha256": hashlib.sha256(data).hexdigest(), "exe_bytes": len(data),
+              "exe_sha256": hashlib.sha256(published).hexdigest(), "exe_bytes": len(published),
               "entries": len(plan["entries"]),
               "supported": sum(bool(e["supported"]) for e in plan["entries"]),
               "selected_ids": plan.get("selected_ids", [e["id"] for e in plan["entries"] if e.get("selected", True)]),
               "runtime_unverified": True, "proton_unverified": True}
-    report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        if signing.get("signed"):
+            report["code_signing"] = signing
+        report_temporary = _stage_report(
+            report_path, (json.dumps(report, indent=2) + "\n").encode("utf-8"))
+        previous_exe = target.read_bytes() if force and target.exists() else None
+        _publish_one(temporary, target, force=force)
+        try:
+            _publish_one(report_temporary, report_path, force=force)
+        except Exception:
+            try:
+                if previous_exe is None:
+                    target.unlink()
+                else:
+                    atomic_write_bytes(target, previous_exe)
+            except Exception as rollback_error:
+                raise RuntimeError(
+                    "trainer publication rollback failed; inspect output artifacts"
+                ) from rollback_error
+            raise
+    finally:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
+        if report_temporary is not None and os.path.exists(report_temporary):
+            os.unlink(report_temporary)
     return target, report_path

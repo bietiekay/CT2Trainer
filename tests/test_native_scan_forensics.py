@@ -212,6 +212,45 @@ class RearmScanForensicsTests(unittest.TestCase):
              if e["event"] in ("rearm-scan-start", "rearm-succeeded")],
             ["rearm-scan-start", "rearm-succeeded"])
 
+    def test_saved_wish_survives_blocked_abort_and_fresh_session(self):
+        self.memory.abort = True
+        with patch("pathlib.Path.cwd", return_value=self.cwd):
+            engine = TrainerEngine(
+                self.plan, state_dir=self.root / "state",
+                process_lock_dir=self.root / "shared",
+                memory_factory=lambda name: self.memory,
+                hook_coordinator=Coordinator())
+        self.engine = engine
+        engine.request_auto_on(1)
+        engine.poll()
+        self.assertTrue(engine.blocked, engine.status)
+        self.assertNotIn(1, engine.applied)
+        self.assertEqual(self.memory.writes, [])
+        self.assertIn(1, engine.desired)
+        self.assertTrue(any(e["event"] == "scan-transient-abort"
+                            for e in read_events(self.cwd / LOG_NAME)))
+
+        old_memory = self.memory
+        old_memory.alive = False
+        self.assertTrue(engine.close())
+        self.memory = TransientAbortMemory(pid=124, creation_time=457)
+        self.memory.plant()
+        with patch("pathlib.Path.cwd", return_value=self.cwd):
+            recovered = TrainerEngine(
+                self.plan, state_dir=self.root / "state",
+                process_lock_dir=self.root / "shared",
+                memory_factory=lambda name: self.memory,
+                hook_coordinator=Coordinator())
+        self.engine = recovered
+        recovered.poll()
+        self.assertTrue(recovered.connected, recovered.status)
+        self.assertIn(1, recovered.applied)
+        self.assertIn(1, recovered.desired)
+        self.assertEqual(self.memory.read(0x1041, 1), b"\x90")
+        self.assertEqual(old_memory.writes, [])
+        self.assertTrue(recovered.close())
+        self.assertEqual(self.memory.read(0x1041, 1), b"\xcd")
+
 
 class OperationsScanForensicsTests(unittest.TestCase):
     """The byte-patch _operations scan branch (unit level)."""

@@ -83,27 +83,35 @@ class RepoLinkTests(unittest.TestCase):
 
 
 class VerifyVersionSyncTests(unittest.TestCase):
-    def _pair(self, version, init_source):
+    def _pair(self, version, init_source, package_version='0.10'):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         root = Path(temporary.name)
         version_file = root / 'VERSION'
         init_file = root / '__init__.py'
+        pyproject_file = root / 'pyproject.toml'
         version_file.write_text(version, encoding='utf-8')
         init_file.write_text(init_source, encoding='utf-8')
-        return version_file, init_file
+        pyproject_file.write_text('[project]\nversion = "' + package_version + '"\n', encoding='utf-8')
+        return version_file, init_file, pyproject_file
 
     def test_matching_pair_passes(self):
-        version_file, init_file = self._pair('0.10\n',
+        version_file, init_file, pyproject_file = self._pair('0.10\n',
                                              '"""pkg"""\n__version__ = "0.10"\n')
-        self.assertEqual(BUILD.verify_version_sync(version_file, init_file), '0.10')
+        self.assertEqual(BUILD.verify_version_sync(version_file, init_file, pyproject_file), '0.10')
 
     def test_drifted_version_raises(self):
-        version_file, init_file = self._pair('0.10\n', '__version__ = "0.9.9"\n')
+        version_file, init_file, pyproject_file = self._pair('0.10\n', '__version__ = "0.9.9"\n')
         with self.assertRaisesRegex(ValueError, 'does not match'):
-            BUILD.verify_version_sync(version_file, init_file)
+            BUILD.verify_version_sync(version_file, init_file, pyproject_file)
 
     def test_missing_constant_raises(self):
-        version_file, init_file = self._pair('0.10\n', '"""pkg"""\n# no constant\n')
+        version_file, init_file, pyproject_file = self._pair('0.10\n', '"""pkg"""\n# no constant\n')
         with self.assertRaisesRegex(ValueError, 'missing'):
-            BUILD.verify_version_sync(version_file, init_file)
+            BUILD.verify_version_sync(version_file, init_file, pyproject_file)
+
+    def test_drifted_package_metadata_raises(self):
+        version_file, init_file, pyproject_file = self._pair(
+            '0.10\n', '__version__ = "0.10"\n', package_version='0.9.9')
+        with self.assertRaisesRegex(ValueError, 'pyproject.toml version .* does not match'):
+            BUILD.verify_version_sync(version_file, init_file, pyproject_file)

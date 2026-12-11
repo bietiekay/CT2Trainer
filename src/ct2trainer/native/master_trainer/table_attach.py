@@ -46,6 +46,7 @@ import hashlib
 import json
 import re
 from pathlib import Path
+from ..atomic_files import atomic_write_bytes
 
 ATTACH_DOC_NAME = "table-attach.json"
 ATTACH_SCHEMA = 1
@@ -231,9 +232,11 @@ def save_attach_document(payload: dict, path) -> None:
     """Persist one document; the state home directory is created if
     needed (the master-state save discipline)."""
     _validate_attach_dict(payload)
-    path = Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(attach_document_to_bytes(payload))
+    try:
+        atomic_write_bytes(path, attach_document_to_bytes(payload),
+                           validate_existing=attach_document_from_bytes)
+    except OSError as exc:
+        raise AttachRefusal(["table-attach write refused: " + str(exc)]) from exc
 
 
 # ---------------------------------------------------------------------

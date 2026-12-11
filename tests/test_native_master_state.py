@@ -21,6 +21,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from ct2trainer.native.master_trainer.master_state import (
     ATTACH_MODE_ASK,
@@ -656,6 +657,24 @@ class MasterStateFileTests(unittest.TestCase):
         # The corrupted document stays on disk untouched (never a silent
         # reset; the caller falls back to a fresh first start).
         self.assertEqual(path.read_bytes(), b"corrupted")
+
+    def test_strict_load_reports_refusal_and_preserves_file(self):
+        path = self.tmp / MASTER_STATE_FILENAME
+        path.write_bytes(b"corrupted")
+        with self.assertRaises(MasterStateRefusal):
+            load_master_state(path, strict=True)
+        self.assertEqual(path.read_bytes(), b"corrupted")
+
+    def test_failed_replace_preserves_previous_document(self):
+        path = self.tmp / MASTER_STATE_FILENAME
+        save_master_state(_state("C:\\first"), path)
+        original = path.read_bytes()
+        with patch("ct2trainer.native.master_trainer.master_state.os.replace",
+                   side_effect=OSError("replace refused")):
+            with self.assertRaisesRegex(OSError, "replace refused"):
+                save_master_state(_state("C:\\second"), path)
+        self.assertEqual(path.read_bytes(), original)
+        self.assertEqual(list(self.tmp.glob("*.tmp")), [])
 
 
 if __name__ == "__main__":

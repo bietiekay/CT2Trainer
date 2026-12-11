@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import re
+import tomllib
 import shutil
 import subprocess
 import sys
@@ -111,16 +112,17 @@ def digest(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def verify_version_sync(version_file=None, init_file=None):
-    """Fail-closed version sync: the runtime __version__ constant must equal VERSION.
+def verify_version_sync(version_file=None, init_file=None, pyproject_file=None):
+    """Fail-closed version sync for runtime and package metadata against VERSION.
 
     The root VERSION file is the single version source for Native builds;
     the package constant is what the converter and trainer window titles
-    display. Raises ValueError when the constant is missing, the VERSION
-    file is empty, or the two differ. Paths are injectable for testing.
+    display. Raises ValueError when either version is missing, the VERSION
+    file is empty, or the versions differ. Paths are injectable for testing.
     """
     version_file = Path(version_file) if version_file is not None else ROOT / 'VERSION'
     init_file = Path(init_file) if init_file is not None else ROOT / 'src/ct2trainer/__init__.py'
+    pyproject_file = Path(pyproject_file) if pyproject_file is not None else ROOT / 'pyproject.toml'
     expected = version_file.read_text(encoding='utf-8').strip()
     if not expected:
         raise ValueError('VERSION file is empty')
@@ -131,6 +133,9 @@ def verify_version_sync(version_file=None, init_file=None):
     actual = match.group(1)
     if actual != expected:
         raise ValueError('__version__ %r does not match VERSION file %r' % (actual, expected))
+    package_version = tomllib.loads(pyproject_file.read_text(encoding='utf-8')).get('project', {}).get('version')
+    if package_version != expected:
+        raise ValueError('pyproject.toml version %r does not match VERSION file %r' % (package_version, expected))
     return expected
 
 

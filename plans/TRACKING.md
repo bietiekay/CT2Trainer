@@ -4,19 +4,44 @@ For a concise explanation of these measurements and the overall goal,
 see [Current status](../STATUS.md). Update it with this tracker whenever
 new evidence changes a count, gate, build or next step.
 
-## Current decision (2026-10-20, refreshed 2026-12-08)
+## Current decision (2026-10-20, reviewed 2026-12-11)
 
 The active objective is [100% support of the local reference tables](reference-table-100-roadmap.md).
 The 0.16 Wave-4 package set is complete. The 42/42 feature matrix proves
 coverage of the 30 pinned **synthetic** cases, not the 151 original-table
-paths (143 distinct hashes). The latest local-only original-table catalog
-has 193 blocked of 117,809 plan entries (baseline
-`blocked-catalog-0523-great-circle`, 2026-11-26, zero delta vs
-`blocked-catalog-luacall-binding`); all 151 paths load with zero load
+paths (143 distinct hashes). The latest local-only original-table audit
+`blocked-catalog-post-0525` (2026-12-11, source `1e6dc8c`, three local
+`catalog-030-details-spec-{1,2,3}.json` chunks) has 193 blocked and
+117,616 supported of 117,809 plan entries (12,974 headings / 104,467
+actionable), zero aggregate delta vs `blocked-catalog-0523-great-circle`
+(2026-11-26); all 151 paths load with zero load
 errors, and the current release is 0.52.5 (2026-11-27). The figures below
 describing earlier waves and old `ready` package states are historical
 baselines; use the goals and queue immediately below for active work. No
 original table contents enter the repository.
+
+The [next implementation roadmap](next-implementation-roadmap.md) is the
+active queue after the 0.52.5 release. Its field gates are GC-1 incident
+evidence, WIN-2 clean signed Windows execution, RES-1 owned-target timing,
+UX-1 measured DPI/keyboard/touch behavior, then continuing RT-6/AP-11 and
+Deck observations. WIN-1 (`79d952b`), RES-1 (`efa62dd`), REL-1
+(`42811c6`, `92f4775`) and MT-35 (`5d99aba`) source packages are committed
+and pushed on `codex/post-0525-quality`. The 2026-12-11 review started at
+`f165815`; these changes are
+unbuilt source work, not a 0.52.5 release or a new catalog/game-effect
+measurement. The last released build
+remains `native-20261127T153032Z-826c36d0` from `1595bae`, with 5,271 OK
+/ 36 expected skips in-build and `ce_inputs: []`.
+The focused source review test run (six affected modules, 2026-12-11)
+passed 223/223; it is not a new build or field observation.
+The full source suite with the documented NASM/PYTHONPATH environment
+passed 5,278 tests with 36 expected skips on 2026-12-11 (local log
+`.tools/review-full-suite.log`); this working-tree result does not replace
+the 0.52.5 in-build evidence. After integration of WIN-1, REL-1, RES-1 and
+MT-35, run `review-full-suite-final` on source `77bc00f` (2026-12-11)
+completed 5,305 tests, OK with 36 expected skips (local log
+`.tools/review-full-suite-final.log`, `PYTHONPATH=src;tests`, pinned NASM).
+No build, corpus or game-effect gate was performed by this source run.
 
 ### Active goals
 
@@ -32,7 +57,7 @@ open and its old 85% estimate is superseded by the 100% reference-table
 target. GOAL-3/AP-11 (0/6,143 confirmed) is a separate game campaign.
 GOAL-4/5/6 remain open; GOAL-7 is historical release work.
 
-### First packages
+### Completed foundation packages (historical)
 
 | Package | Owner | State | Next concrete output |
 | --- | --- | --- | --- |

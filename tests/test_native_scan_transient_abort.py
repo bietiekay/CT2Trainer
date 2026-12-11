@@ -43,6 +43,7 @@ from ct2trainer.native.memory import (
     MEM_COMMIT,
     MEM_FREE,
     ProcessMemoryError,
+    ScanMiss,
     _SYSTEM_INFO,
 )
 from test_native_memory import _memory, _region
@@ -184,6 +185,61 @@ class ReadRetryContractTests(unittest.TestCase):
                      "the Win32 last-error API is required")
 class ScanTransientAbortTests(unittest.TestCase):
     """The bounded scan paths abort on the first transient read failure."""
+
+    def test_module_inventory_must_advance(self):
+        memory, base, _ = _scan_memory(
+            [(0x1000, b"\x00" * 4096, 0x04, MEM_COMMIT)],
+            _failing_read(299))
+        memory._query = Mock(return_value=_region(base, 0))
+        with self.assertRaisesRegex(ProcessMemoryError,
+                                    "bounded progress"):
+            memory.scan_module("owned.exe", "4142")
+        memory._kernel.ReadProcessMemory.assert_not_called()
+
+    def test_module_deadline_is_checked_before_each_chunk(self):
+        memory, _, _ = _scan_memory(
+            [(0x1000, b"\x00" * (2 * SCAN_CHUNK_SIZE), 0x04, MEM_COMMIT)],
+            _failing_read(299))
+        with patch("ct2trainer.native.memory.remaining_seconds",
+                   return_value=1), \
+             patch("ct2trainer.native.memory.time.monotonic",
+                   side_effect=(0, 0, 2)):
+            with self.assertRaisesRegex(ScanMiss, "time bound"):
+                memory.scan_module("owned.exe", "4142")
+        memory._kernel.ReadProcessMemory.assert_not_called()
+
+    def test_122_mib_module_aborts_on_one_failed_final_chunk(self):
+        base = 0x100000
+        size = 122 * SCAN_CHUNK_SIZE
+        memory = _memory()
+        memory.module = Mock(return_value=(base, size))
+        memory._query = Mock(return_value=_region(base, size))
+        memory._kernel.WriteProcessMemory = Mock()
+        reads = 0
+
+        def read(_handle, _address, buffer, length, transferred):
+            nonlocal reads
+            reads += 1
+            if reads == 122:
+                ctypes.set_last_error(299)
+                return False
+            ctypes.memset(buffer, 0, length)
+            ctypes.cast(transferred,
+                        ctypes.POINTER(ctypes.c_size_t)).contents.value = length
+            return True
+
+        memory._kernel.ReadProcessMemory = Mock(side_effect=read)
+        with patch("ct2trainer.native.memory.time.sleep") as sleeper:
+            with self.assertRaisesRegex(ProcessMemoryError,
+                                        "Win32 error 299"):
+                memory.scan_module("owned.exe", "41 42")
+        self.assertEqual(reads, 122)
+        sleeper.assert_not_called()
+        memory._kernel.WriteProcessMemory.assert_not_called()
+        self.assertEqual(memory.last_scan_diagnostics["aborted_at"],
+                         hex(base + 121 * SCAN_CHUNK_SIZE))
+        self.assertEqual(memory.last_scan_diagnostics["bytes_scanned"],
+                         121 * SCAN_CHUNK_SIZE)
 
     def test_scan_module_aborts_on_transient_read_failure(self):
         memory, base, _ = _scan_memory(

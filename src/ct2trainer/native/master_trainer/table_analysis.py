@@ -40,6 +40,7 @@ import hashlib
 import json
 import re
 from pathlib import Path
+from ..atomic_files import atomic_write_bytes
 
 ANALYSIS_DOC_NAME = "table-analysis.json"
 ANALYSIS_SCHEMA = 1
@@ -332,9 +333,8 @@ def save_analysis_document(payload: dict, path) -> None:
     """Persist one document; the state home directory is created if
     needed (the master-state save discipline)."""
     _validate_analysis_dict(payload)
-    path = Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(analysis_document_to_bytes(payload))
+    atomic_write_bytes(path, analysis_document_to_bytes(payload),
+                       validate_existing=analysis_document_from_bytes)
 
 
 # ---------------------------------------------------------------------

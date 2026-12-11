@@ -1,5 +1,20 @@
 # CT2Trainer Master Trainer — Roadmap & Working Plan
 
+Current planning review: 2026-12-11, source baseline `f165815`, latest
+release 0.52.5 (`1595bae`). MT-1..MT-34 are shipped. MT-35 is implemented
+in source on `codex/post-0525-quality` at `5d99aba` (312 Master-UI tests
+OK, no build cut): the waiting view uses responsive header/status rows, a
+keyboard-accessible More menu and horizontal table navigation. Real
+100/150/200% DPI device checks remain the UX-1 acceptance gate in
+`plans/next-implementation-roadmap.md`. MT-36 adds progress, cancellation
+and actionable errors only where the measured scan/compile operation
+blocks the window; its gate is a bounded, responsive UI and unchanged
+MT-9 load decision. MT-37 is the keyboard/touch/focus follow-up from the
+recorded task runs. MT-36 and MT-37 are planned, not implemented or
+released. The multi-root live-status collision found in this review is
+corrected in source, pending the next build. Windows signing and
+clean-machine launch acceptance are WIN-1/WIN-2 in that same plan.
+
 Work packages for the Master Trainer feature (user request 2026-10-30:
 one always-running trainer window, folder-scanned table index, automatic
 table load on process appearance, per-table toggle persistence, platform
@@ -49,6 +64,7 @@ main-branch libraries; none adds trainer functionality.
 | MT-32 | Minimize-to-tray + trainer-attach tray balloons (master window) | done (2026-11-11) | `master_trainer/tray.py` (new bounded Win32 layer, fail-closed): the persisted "Tray: on/off" status-bar toggle (master-state schema 9 -> 10, `tray_minimize`, default off); while on, minimizing the window keeps the Master in the Windows notification tray (RegisterClassExW + Shell_NotifyIconW, restore on left-click / double-click, balloon API for the session events); a missing `Shell_NotifyIconW` export, a refused `RegisterClassExW` (Win32 87) or a failed notify call is the named `tray-platform-unavailable` / `tray-icon-missing` / `tray-setup-failed` refusal in the status line - never a crash, never a dialog, the flag stays unchanged; the close button still exits with the save-on-close contract; the `ui.py` `attach_observer` seam posts the trainer session transitions as deduped tray balloons (a confirmed attach, a target exit / detach, a failed trainer start); the standalone trainer header stays byte-identical. +tests in `tests/test_native_master_tray_geometry.py`. |
 | MT-33 | Window geometry persistence (master window) | done (2026-11-11) | `master_trainer/window_geometry.py` (new pure layer): the window size / position persists in the same master-state document (`window_geometry`, schema 10 alongside `tray_minimize`), saved on the bounded `<Configure>` cadence and on close; restore clamps the geometry into the screen bounds, a null stored geometry is the documented 1160x600 default, and an invalid persisted geometry is the named `window-geometry-invalid` refusal (the default geometry applies; the bad document is never propagated). +tests in `tests/test_native_master_tray_geometry.py`. |
 | MT-34 | Per-session hotkey switch (every trainer) | done (2026-11-13) | The trainer header gains "Hotkeys: on/off" in every trainer (standalone + Master, like Re-attach): off releases every published hotkey binding for the session (the model controller + the OS bridge mirror reconciled to an empty live set, nothing new published), on re-publishes the table-declared hotkeys of the live records (the table's defaults - no per-record override surface); the plan-level bindings are never mutated, the state is session-scoped and never persisted, the ordinary toggle / dispatch paths stay fully functional while off, `hotkeys-session-switched` debug event. +13 tests in `tests/test_native_hotkey_session_switch.py`. |
+| MT-35 | Responsive waiting view | source complete (2026-12-11; unreleased) | Header actions use rows and a keyboard-accessible More menu at narrow width/high Tk scaling; status controls wrap, all 11 table columns have horizontal scrolling and Alt+Left/Right navigation. `UI.md` and the in-app flow agree. 312 Master-UI tests OK, including the 900 px / high-scaling case; real 100/150/200% DPI device evidence remains open. |
 
 ## Online feature evaluation (2026-11-02)
 
@@ -863,7 +879,7 @@ Master-facing effect - signs every trainer the Master
 generates before publication through
 `bundle.build_trainer` (injectable `sign` seam; the trainer
 `.build.json` gains the `signed` flag), so a user with a
-trusted-CA PFX configured gets SAC-trusted generated
+  trusted-CA PFX configured gets signed generated
 trainers. `bundle.read_embedded_plan` gains the bounded
 backwards footer scan so the plan survives the certificate
 table signtool appends after the footer. Without

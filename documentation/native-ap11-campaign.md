@@ -264,9 +264,10 @@ the first time; until then the denominator document stays
   byte-identical committed baseline regeneration, CT tamper/missing
   integrity, write refusal, report validation/dedup/replacement/state-
   binding (see the focused-suite log of the latest green build run).
-- Current build suite: 5,232 OK / 36 expected skips (main, 2026-11-21);
-  see
-  [`plans/TRACKING.md`](../plans/TRACKING.md) for pinned build evidence.
+- Latest released in-build suite: 5,271 OK / 36 expected skips
+  (0.52.5, build `native-20261127T153032Z-826c36d0`, source `1595bae`,
+  2026-11-27); the 2026-12-11 working-tree review is not a release.
+  See [`plans/TRACKING.md`](../plans/TRACKING.md) for pinned build evidence.
 - This lane proves nothing about actual game behavior: no game, process
   or trainer EXE was started here. The AP-11 campaign remains at
   0/6143 confirmed actions. The manifest is a plan, not evidence.

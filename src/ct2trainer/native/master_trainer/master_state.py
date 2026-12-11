@@ -93,7 +93,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 import hashlib
 import json
+import os
 from pathlib import Path
+import tempfile
 
 # MT-32/33 (0.43): schema 10 adds tray_minimize + window_geometry; the
 # promotion chain covers schemas 9..2 (schema 1 is the legacy ancestor).
@@ -557,24 +559,44 @@ def master_state_from_bytes(raw: bytes) -> MasterState:
     return _validate_state_dict(payload)
 
 
-def load_master_state(path: str | Path) -> MasterState | None:
-    """Load the stored master state; absent file -> None, refusal -> None.
+def load_master_state(path: str | Path, *, strict: bool = False) -> MasterState | None:
+    """Load the stored master state; absent file -> None.
 
-    Refusals are returned as None by the caller-visible contract only when
-    the caller asks for tolerance; :func:`master_state_from_bytes` itself
-    raises the named :class:`MasterStateRefusal`.
+    Refusals return None by default for existing tolerant callers.  A caller
+    that will write this document should use ``strict=True`` so a refused
+    file cannot be silently replaced with defaults.
     """
     path = Path(path)
-    if not path.is_file():
+    if not path.exists():
         return None
     try:
+        if not path.is_file():
+            raise MasterStateRefusal(["master-state path is not a file"])
         return master_state_from_bytes(path.read_bytes())
+    except OSError as exc:
+        refusal = MasterStateRefusal(["master-state file could not be read: " + str(exc)])
+        if strict:
+            raise refusal from exc
+        return None
     except MasterStateRefusal:
+        if strict:
+            raise
         return None
 
 
 def save_master_state(state: MasterState, path: str | Path) -> None:
-    """Persist one document; the state home directory is created if needed."""
+    """Atomically replace one document after a complete, synced write."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(master_state_to_bytes(state))
+    payload = master_state_to_bytes(state)
+    descriptor, temporary = tempfile.mkstemp(prefix=path.name + ".", suffix=".tmp",
+                                             dir=path.parent)
+    try:
+        with os.fdopen(descriptor, "wb") as stream:
+            stream.write(payload)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, path)
+    finally:
+        if os.path.exists(temporary):
+            os.unlink(temporary)

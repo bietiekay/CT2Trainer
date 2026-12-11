@@ -1008,6 +1008,24 @@ class FirstStartAndWaitingViewTests(unittest.TestCase):
         self.assertIsNotNone(stored)
         self.assertEqual(stored.last_folder, app.folder)
 
+    def test_refused_state_is_reported_and_never_overwritten(self):
+        path = self.state_home / "master-settings.json"
+        path.write_bytes(b"corrupted")
+        app = _make_app(self.folder, self.state_home)
+        self.assertIsNotNone(app.state_refusal)
+        self.assertFalse(app.persist_state())
+        app.set_attach_mode("ask")
+        self.assertEqual(path.read_bytes(), b"corrupted")
+        window = MasterWindow(self.root(), app)
+        self.assertIn("Stored settings refused", window._waiting_status_line())
+        with patch.object(master_ui.tk, "Tk"), \
+                patch.object(master_ui, "MasterWindow"):
+            with redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(run_master(str(self.folder),
+                                            state_home=str(self.state_home)), 0)
+        self.assertIn("Stored settings refused", out.getvalue())
+        self.assertEqual(path.read_bytes(), b"corrupted")
+
     def test_app_set_folder_persists_new_folder(self):
         app = _make_app(self.folder, self.state_home)
         other = self.tmp / "other"

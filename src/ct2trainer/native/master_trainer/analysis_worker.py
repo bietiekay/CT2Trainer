@@ -39,7 +39,7 @@ from __future__ import annotations
 import queue
 import threading
 
-from .table_analysis import (blocked_reasons_from_plan, counts_from_plan,
+from .table_analysis import (AnalysisRefusal, blocked_reasons_from_plan, counts_from_plan,
                              failed_analysis, ok_analysis, utc_now)
 
 THREAD_NAME = "ct2table-analysis"
@@ -79,6 +79,7 @@ class AnalysisWorker:
         self._paused = False
         self._stopping = False
         self._thread: threading.Thread | None = None
+        self.last_store_error: str | None = None
 
     # -- lifecycle ---------------------------------------------------
 
@@ -113,6 +114,10 @@ class AnalysisWorker:
                     self._working = True
                 try:
                     self._analyze_one(relative_path, sha, process_name)
+                except (AnalysisRefusal, OSError) as exc:
+                    # Preserve a refused/corrupt cache without killing the
+                    # worker thread.  The UI can show this bounded reason.
+                    self.last_store_error = type(exc).__name__ + ": " + str(exc)
                 finally:
                     # The finished sha is appended atomically after the
                     # in-flight flag is cleared, so a drained result

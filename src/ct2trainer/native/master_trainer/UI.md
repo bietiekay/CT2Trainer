@@ -9,6 +9,9 @@ the complete user flow of the Master Trainer so it can be reviewed and
 improved: every control, every mode transition, every keyboard shortcut
 and every failure state. The waiting-mode logic itself lives in the
 pure orchestrator; this document covers the user-facing wiring.
+The 2026-12-11 source review fixed a multi-root live-status display
+collision in the working tree; the next planned UX packages are MT-35 to
+MT-37 in [ROADMAP.md](ROADMAP.md). No new UI release has been cut.
 
 ## The two modes, one window
 
@@ -30,7 +33,15 @@ survive — they are window/app state, not widget state).
 
 ## 1) Waiting mode
 
-### Header (left to right)
+### Header (responsive rows)
+
+MT-35 (source implementation, pending release) puts the title and Close
+in the first row, the filter and Status/View/Sort cycles in the second,
+and Load table/Folders/Rescan in the third. At wide, ordinary DPI sizes,
+the project link, UI flow, State folder and Debug log remain in a fourth
+row. At a width below 1080 px or Tk scaling at least 1.6, those secondary
+actions move to **More… (Alt+M)**; the recent-table action also moves
+there. The direct buttons remain available when the window widens again.
 
 | Control | Action |
 | --- | --- |
@@ -47,6 +58,7 @@ survive — they are window/app state, not widget state).
 | `State folder…` | Opens the persisted state home in the file manager (0.39, MT-30): the master-state document, the table index, the per-table sidecars, and the `forced-recovery/` archives from the 0.38 `--force` start; a missing folder or an unavailable opener is the named refusal in the status line, never a dialog |
 | `Debug log…` | Opens the trainer debug log at its exact default path (0.39, MT-30); a missing log (debug logging disabled, or no session wrote it yet) or an unavailable opener is the named refusal in the status line |
 | `Close` | Closes the app (an active trainer session is closed cleanly first) |
+| `More… (Alt+M)` | Keyboard-accessible secondary actions at narrow width or high DPI: UI flow, State folder, Debug log, project page, and Recent table when one exists. |
 
 ### The lines
 
@@ -90,6 +102,9 @@ display-only):
 
 The tree takes the **initial focus** on build (0.29, MT-20), so arrow
 keys and Enter work immediately without a first click.
+MT-35 keeps the eleven columns at readable widths and adds a horizontal
+scrollbar. With the table focused, **Alt+Left / Alt+Right** moves it one
+screen horizontally; the ordinary arrow keys still navigate rows.
 
 **Row context menu (right-click):** `Table details` (0.30, MT-22)
 leads the menu — a read-only Toplevel with the indexed facts for the
@@ -123,8 +138,8 @@ Group rows (process view) are display-only: no context menu.
 
 ### Status bar
 
-Left to right: the live status line (waiting for which process, the
-last error / tick detail) · `Attach: auto/ask` (the persisted attach
+The live status line wraps above the controls so a long refusal stays
+readable. The controls occupy two rows: `Attach: auto/ask` (the persisted attach
 mode) · **`Auto-rescan: on/off`** (the persisted auto-rescan toggle,
 0.33; 0.34: it covers every indexed folder — while on, the tick
 re-runs the incremental scan of every indexed folder every 30 s so
@@ -330,6 +345,8 @@ as a saved wish on the next attach.
 | `/` | Focus the filter entry (from anywhere) | — (the trainer UI owns the keys) |
 | `Esc` | (in the filter) clear the query, focus returns to the list | — |
 | `F5` | Re-scan the indexed folders (0.29; 0.34: every indexed folder) | — |
+| `Alt+M` | Open More for secondary actions (MT-35) | — |
+| `Alt+Left` / `Alt+Right` | Scroll the table horizontally by one page (MT-35) | — |
 | `↑/↓/←/→`, `PgUp/PgDn` | Navigate the table list (initial focus on build, 0.29) | Grid navigation (trainer UI) |
 | `Enter` / `KP_Enter` | Load the selected row (explicit path, named refusals included) | — |
 | Double-click | Load the clicked row | Value-row expansion (trainer UI) |

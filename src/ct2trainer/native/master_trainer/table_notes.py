@@ -37,6 +37,7 @@ import hashlib
 import json
 import re
 from pathlib import Path
+from ..atomic_files import atomic_write_bytes
 
 NOTES_DOC_NAME = "table-notes.json"
 NOTES_SCHEMA = 1
@@ -273,9 +274,11 @@ def save_notes_document(payload: dict, path) -> None:
     """Persist one document; the state home directory is created if
     needed (the master-state save discipline)."""
     _validate_notes_dict(payload)
-    path = Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(notes_document_to_bytes(payload))
+    try:
+        atomic_write_bytes(path, notes_document_to_bytes(payload),
+                           validate_existing=notes_document_from_bytes)
+    except OSError as exc:
+        raise NotesRefusal(["table-notes write refused: " + str(exc)]) from exc
 
 
 # ---------------------------------------------------------------------

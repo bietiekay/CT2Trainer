@@ -16,6 +16,7 @@ import hashlib
 import json
 import re
 from pathlib import Path
+from .atomic_files import atomic_write_bytes
 
 SETTINGS_SCHEMA = 1
 SETTINGS_FILENAME = ".ct2trainer.json"
@@ -165,9 +166,8 @@ class SettingsModel:
             raise SettingsError("Cannot save an unsupported settings schema")
         if document.table_sha256 != self.table_sha256:
             raise SettingsError("Settings document belongs to a different table")
-        path = Path(path)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(document_to_json(document))
+        atomic_write_bytes(path, document_to_json(document),
+                           validate_existing=lambda _raw: self.load(path))
 
     # ------------------------------------------------------------------ load
     def load(self, path: str | Path) -> SettingsDocument:

@@ -3,7 +3,7 @@
 For a short, plain-language view of progress and remaining work, read
 [Current status](STATUS.md).
 
-**Current status (0.52.5, 2026-11-27; documentation refresh 2026-12-08):**
+**Current status (0.52.5, 2026-11-27; source and roadmap review 2026-12-11):**
 the 30-case synthetic feature matrix is 42/42, and all 151 local
 reference-table paths (143 distinct hashes) load and compile through the
 independent clean-room implementation; the local-only static catalog still
@@ -14,10 +14,14 @@ the most immediate open task is the Great Circle crash confirmation (the
 0.52.5 trainer-side scan-abort fix awaits the WER dumps and the
 0.31-vs-0.52.5 A/B field run). Static coverage is separate from confirmed
 game effect (AP-11: 0/6,143).
+The [next implementation roadmap](plans/next-implementation-roadmap.md)
+records WIN-1, REL-1, RES-1 and MT-35 as unreleased source work and
+prioritizes the remaining field, Windows execution and UI/UX gates.
 
 CT2Trainer is an independently authored converter and Windows trainer for
-`.CT` (Cheat Engine XML) table files. It reads a table and the exact game
-process EXE name, then produces a standalone trainer EXE that attaches to
+`.CT` table files (XML and supported legacy binary formats). It reads a
+table and the exact game process EXE name, then produces a standalone
+trainer EXE that attaches to
 the running game and toggles the table's features on and off — **without
 ever installing or running Cheat Engine**.
 
@@ -58,7 +62,7 @@ processes you own and play.
 
 ### The converter (`CT2Trainer-Converter.exe`)
 
-- opens any `.CT` table (XML) and inspects it **statically**: the
+- opens a supported `.CT` table and inspects it **statically**: the
   converter never executes the table's Lua or Auto Assembler code;
 - lists every record with its capability state — **supported**,
   **staged**, or **blocked** — with a named reason for every record that
@@ -114,7 +118,7 @@ stay in the waiting state:
 
 Every conversion requires exactly two inputs:
 
-1. a **`.CT` table file** (XML format), and
+1. a **`.CT` table file** (XML or supported legacy binary format), and
 2. the **exact game process EXE name** (basename) the trainer must attach
    to.
 

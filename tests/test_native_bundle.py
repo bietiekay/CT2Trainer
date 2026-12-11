@@ -4,6 +4,7 @@ from pathlib import Path
 import struct
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from ct2trainer.native import bundle
 from ct2trainer.native.bundle import build_trainer, read_embedded_plan
@@ -118,10 +119,75 @@ class NativeBundleTests(unittest.TestCase):
         metadata = json.loads(report.read_text())
         self.assertTrue(metadata["signed"])
 
+    def test_signed_report_hash_and_size_match_published_executable(self):
+        def fake_sign(path):
+            with Path(path).open("ab") as stream:
+                stream.write(b"signed-certificate-tail")
+            return {"signed": True,
+                    "verification": {"policy": "default-authenticode",
+                                     "timestamp_required": True,
+                                     "evidence": "verified"}}
+
+        output, report = build_trainer(self.plan, self.root / "signed.exe",
+                                       self.template, sign=fake_sign)
+        published = output.read_bytes()
+        metadata = json.loads(report.read_text())
+        self.assertTrue(metadata["signed"])
+        self.assertEqual(metadata["code_signing"]["verification"]["evidence"],
+                         "verified")
+        self.assertEqual(metadata["exe_sha256"], hashlib.sha256(published).hexdigest())
+        self.assertEqual(metadata["exe_bytes"], len(published))
+        self.assertEqual(read_embedded_plan(output), self.plan)
+
     def test_unsigned_build_is_the_default_and_reported(self):
         output, report = build_trainer(self.plan, self.root / "trainer.exe", self.template)
         metadata = json.loads(report.read_text())
         self.assertFalse(metadata["signed"])
+        self.assertNotIn("code_signing", metadata)
+
+    def test_report_stage_failure_publishes_neither_artifact(self):
+        output = self.root / "trainer.exe"
+        report = output.with_suffix(".build.json")
+        with patch.object(bundle, "_stage_report",
+                          side_effect=OSError("report write refused")):
+            with self.assertRaisesRegex(OSError, "report write refused"):
+                build_trainer(self.plan, output, self.template)
+        self.assertFalse(output.exists())
+        self.assertFalse(report.exists())
+        self.assertEqual(list(self.root.glob("trainer-*.tmp")), [])
+
+    def test_report_publish_failure_rolls_back_new_executable(self):
+        output = self.root / "trainer.exe"
+        report = output.with_suffix(".build.json")
+        original_publish = bundle._publish_one
+
+        def fail_report(temporary, target, *, force):
+            if target == report:
+                raise OSError("report publish refused")
+            return original_publish(temporary, target, force=force)
+
+        with patch.object(bundle, "_publish_one", side_effect=fail_report):
+            with self.assertRaisesRegex(OSError, "report publish refused"):
+                build_trainer(self.plan, output, self.template)
+        self.assertFalse(output.exists())
+        self.assertFalse(report.exists())
+
+    def test_force_report_failure_restores_old_executable_and_report(self):
+        output, report = build_trainer(self.plan, self.root / "trainer.exe",
+                                       self.template)
+        before_exe, before_report = output.read_bytes(), report.read_bytes()
+        original_publish = bundle._publish_one
+
+        def fail_report(temporary, target, *, force):
+            if target == report:
+                raise OSError("report publish refused")
+            return original_publish(temporary, target, force=force)
+
+        with patch.object(bundle, "_publish_one", side_effect=fail_report):
+            with self.assertRaisesRegex(OSError, "report publish refused"):
+                build_trainer(self.plan, output, self.template, force=True)
+        self.assertEqual(output.read_bytes(), before_exe)
+        self.assertEqual(report.read_bytes(), before_report)
 
 
 if __name__ == "__main__":

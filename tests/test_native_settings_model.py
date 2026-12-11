@@ -56,6 +56,12 @@ class _Fixture:
 
 
 class SettingsValidationTests(_Fixture, unittest.TestCase):
+    def test_save_preserves_a_refused_existing_sidecar(self):
+        self.path.write_bytes(b"corrupt original")
+        with self.assertRaises(SettingsRejection):
+            self.model.save(self._document(), self.path)
+        self.assertEqual(self.path.read_bytes(), b"corrupt original")
+
     def test_round_trip_preserves_every_field(self):
         document = self._document()
         self.model.save(document, self.path)
