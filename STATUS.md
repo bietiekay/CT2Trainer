@@ -1,6 +1,24 @@
 # CT2Trainer: where we stand
 
-**Updated:** 2026-12-08 (documentation refresh; the release state is
+**2026-12-11 source work:** WIN-1, REL-1, RES-1 and MT-35 are implemented
+and pushed on `codex/post-0525-quality` through `77bc00f` (including the
+review fixes).
+WIN-1 now invokes SignTool trust/timestamp verification for a configured
+signed final EXE, and REL-1 preserves refused Master documents and rolls
+back a generated EXE on a detected report-publish failure. RES-1 adds
+bounded module-scan progress/deadlines and recovery fault tests. MT-35
+adds a responsive Master waiting view; 312 Master-UI tests passed. These
+changes are source evidence only: no new ZIP, trusted signed build, SAC
+launch, original-game observation or catalog run has been recorded. The
+integrated source suite on `77bc00f` ran 5,305 tests, OK with 36 expected
+skips (`review-full-suite-final`, 2026-12-11). The
+0.52.5 binaries remain unsigned. Microsoft now
+documents re-enabling Smart App Control on some updated Windows devices,
+so historical "one-way off" statements below describe the earlier field
+guidance, not a universal current rule. See the
+[active Windows gates](plans/next-implementation-roadmap.md).
+
+**Updated:** 2026-12-11 (code and roadmap review; the release state is
 unchanged since 2026-11-27). **0.52.5 released** (build
 `native-20261127T153032Z-826c36d0`, cut from `main` @
 `1595bae`, 2026-11-27) - Great Circle crash case: the
@@ -4776,6 +4794,28 @@ regenerated under the pinned run id
 `w4b4-case30-20261020081722Z`.
 
 ## What happens next
+
+The active, ordered implementation plan is
+[next-implementation-roadmap.md](plans/next-implementation-roadmap.md)
+(reviewed 2026-12-11 at source `f165815`, with 0.52.5 still the latest
+released build). The immediate field gate is the Great Circle WER and
+0.31/0.52.5 A/B evidence. The next acceptance gates are a real trusted
+signed build and protected Windows execution, owned-target scan timing
+and recovery, and measured Master/standalone UI behavior. WIN-1, REL-1
+RES-1 and MT-35 have source commits. These unbuilt
+changes do not raise any static-catalog or observed-effect count.
+The focused six-module source run passed 223/223 tests; the released
+in-build 5,271/36 result remains the latest build evidence.
+The full working-tree source suite passed 5,278 tests with 36 expected
+skips on 2026-12-11 (`.tools/review-full-suite.log`, documented NASM and
+`PYTHONPATH` environment); after WIN-1/REL-1/RES-1/MT-35 integration the
+full source suite on `77bc00f` ran 5,305 tests, OK with 36 expected skips
+(`.tools/review-full-suite-final.log`, run `review-full-suite-final`,
+2026-12-11). No build was cut from these fixes.
+The confirmed review findings and remaining risks are in the
+[2026-12-11 code review](documentation/code-review-2026-12-11.md).
+The numbered RT-1..RT-5 entries below are completed historical context;
+RT-6 and RT-7 remain active.
 
 1. **Full-corpus baseline (RT-1, done 2026-10-21):** 151 paths /
    143 hashes frozen in `gap_inventory/reference-manifest.json` with

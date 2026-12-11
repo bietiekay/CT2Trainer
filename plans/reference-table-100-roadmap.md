@@ -1,19 +1,21 @@
 # Reference-table 100% roadmap
 
-Status: 2026-12-08 (refreshed; the release state is unchanged since
+Status: 2026-12-11 (reviewed; the release state is unchanged since
 0.52.5, 2026-11-27). Active plan; RT-3, RT-4.1…RT-4.6 and RT-5 (items
 A–G) are complete (RT-5 complete 2026-10-31), the 0.44-0.51
 compatibility lanes closed the remaining census classes, and the
 current catalog baseline is `blocked-catalog-luacall-binding` /
 `blocked-catalog-0523-great-circle`: 193 blocked of 117,809 plan
 entries, 151/151 tables load, zero load errors (current release
-0.52.5, 2026-11-27). The remaining work is user/field-gated (RT-6
-pinned-game observation - the most immediate item is the Great Circle
-crash confirmation: the WER dumps + the 0.31-vs-0.52.5 A/B run after
-the 0.52.5 scan-abort fix - plus the AP-11 campaign and the
-Deck/Proton acceptance). The older AP/WP plans record completed
+0.52.5, 2026-11-27). The Great Circle crash confirmation (WER dumps +
+the 0.31-vs-0.52.5 A/B run) and RT-6/AP-11/Deck observations need field
+evidence. The source review also opened signing, release-integrity,
+resilience and UI/UX implementation packages; see the linked next-work
+roadmap. The older AP/WP plans record completed
 implementation history; this document defines the next work.
 [TRACKING.md](TRACKING.md) is the status ledger.
+The prioritized implementation queue is
+[next-implementation-roadmap.md](next-implementation-roadmap.md).
 
 ## Outcome and measurement
 
@@ -57,8 +59,9 @@ was 114,926 supported / 2,698 blocked of 117,624 with one whole-table
 legacy-binary read error). The AP-11 synthetic campaign has
 **0/6,143 confirmed game effects**. These are separate metrics.
 The 151 paths include duplicate bytes; report both path and distinct-hash
-coverage. Re-run the catalog on the exact 0.16 source with a fixed process
-manifest before changing code, since the catalog is local-only evidence.
+coverage. The exact-0.16 re-run was completed under `blocked-catalog-rt1`
+on 2026-10-21. Future parser/compiler/admission changes require a new
+catalog run against the frozen manifest and exact process bindings.
 
 Progress reports must state the numerator/denominator for table load,
 actionable records, staged runtime validations, observed game contracts,
@@ -78,7 +81,7 @@ local analysis never execute original-table Lua or AA. Runtime execution
 is confined to a generated trainer attached to its intended target. Keep
 the original reference corpus and raw catalogs local-only.
 
-## Ordered work
+## Completed foundation and standing gates
 
 | ID | Deliverable | Acceptance |
 | --- | --- | --- |
@@ -90,11 +93,10 @@ the original reference corpus and raw catalogs local-only.
 | RT-6 | Full original-table validation | For each path, produce a plan-inspection result and targeted runtime observations against a pinned game build where available. Record skipped or inaccessible targets honestly. Run the Windows clean-machine and Deck/Proton/touch protocols; keep `runtime_unverified` until both pass. |
 | RT-7 | Release gate | Rebuild only through `scripts/Build-Native.ps1`; full suite and source/frozen parity; `ce_inputs: []`; archive hashes and provenance; update tracker, ledger, and verification before declaring 100%. |
 
-RT-1 and RT-2 are the first implementation cycle. RT-3 and RT-4 follow
-root-cause evidence; RT-5 can proceed in isolated files after contracts
-are specified. RT-6 runs continuously as target access permits. There is
-no percentage shortcut based on the old feature matrix or an estimated
-closure rate.
+RT-1 through RT-5 are completed historical packages. RT-6 runs as target
+access permits; RT-7 guards each release. The current sequence and
+specific exit gates are in the next implementation roadmap. There is no
+percentage shortcut based on the synthetic feature matrix.
 
 ## Immediate investigation queue
 

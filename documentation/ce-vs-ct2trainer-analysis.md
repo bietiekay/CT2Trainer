@@ -488,11 +488,14 @@ exactly the expected 175 plan entries — all supported `code_patch`
 records, zero newly blocked, zero reason changes — confirming the
 inventory census.
 
-**Current measured state** (run `blocked-catalog-020-rt5-be`,
+**Historical measured state at 0.21** (run `blocked-catalog-020-rt5-be`,
 2026-10-31): **151/151 table paths load with zero load errors**;
 **117,809 plan entries**, of which **116,756 supported (≈99.1%)** —
 including **60,161 staged** behind runtime gates — and **1,053 blocked**,
 each with a named, catalog-visible reason.
+The current 0.52.5 catalog baseline is `blocked-catalog-0523-great-circle`
+(2026-11-26): 117,616 supported / 193 blocked of 117,809 plan entries;
+see [STATUS.md](../STATUS.md) for the separate runtime evidence gates.
 
 ### 4.2 Top blocked reasons
 

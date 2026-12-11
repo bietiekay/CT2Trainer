@@ -1,6 +1,12 @@
 # CT2Trainer Native verification
 
-Status: 2026-12-08 (0.52.5; release build `native-20261127T153032Z-826c36d0`, cut from `main` @ `1595bae`, 2026-11-27).
+Status: 2026-12-11 source review (0.52.5 remains the latest release;
+build `native-20261127T153032Z-826c36d0`, cut from `main` @ `1595bae`,
+2026-11-27). The unreleased source fixes and open Windows/field gates are in
+the repository's `documentation/code-review-2026-12-11.md`; they are not
+yet build evidence. Integrated source run `review-full-suite-final` on
+`77bc00f` (2026-12-11) ran 5,305 tests, OK with 36 expected skips; the
+last in-build suite remains the 0.52.5 result (5,271/36).
 
 This document records the **current** verification state of the
 independent CT2Trainer Native edition: what is proven, how it is

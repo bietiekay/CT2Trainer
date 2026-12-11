@@ -6,7 +6,61 @@ the measurement snapshot are tracked in one place:
 confirmed-state detail (builds, suites, acceptance records); when in doubt
 about current status, check the tracker first.
 
-Status: **2026-12-08** (0.52.5 released 2026-11-27 - build
+## 2026-12-11 source review and next-work plan (no release cut)
+
+The follow-up source branch `codex/post-0525-quality` contains WIN-1
+(final-file SignTool trust/timestamp verification and optional Windows
+certificate-store selection), RES-1 (bounded module-scan progress and
+deadline checks plus 122 MiB/recovery fault tests), and REL-1 (atomic,
+refusal-preserving Master sidecars/index and generated EXE/report staging
+with rollback on a detected report-publish failure), and MT-35 (responsive
+Master waiting view and 11-column horizontal access; 312 Master-UI tests
+OK). Commits: WIN-1 `79d952b`, RES-1 `efa62dd`, REL-1 `42811c6` plus
+`92f4775`, MT-35 `5d99aba`; each was pushed after its package completed.
+This is source-level evidence; no new build, original-table
+catalog, Great Circle effect, trusted signature or SAC launch has been
+observed. The release and corpus denominators below remain the baseline.
+
+Review input: clean `main` at `f165815`, with 0.52.5 release content
+`1595bae` and build `native-20261127T153032Z-826c36d0` as the last
+shipped evidence. The review found and corrected working-tree defects in
+the signed generated-trainer report (hash/size were taken before signing),
+the PE certificate-table file-offset interpretation (the older 0.47
+description below recorded an RVA-based assumption), package version
+metadata (`pyproject.toml` still said 0.9.0-rc2), Master settings
+preservation/atomic writes, and same-name multi-root live-status rows.
+The changes await the next offline build and release; they do not revise
+the 0.52.5 ZIPs or their hashes. The current catalog remains the local
+`blocked-catalog-0523-great-circle` run (2026-11-26; 151 paths / 143
+hashes; 117,616 supported and 193 blocked of 117,809 plan entries), the
+synthetic matrix remains 42/42, and observed AP-11 effects remain
+0/6,143. No new original-table or game-effect measurement was made by
+this review. The detailed implementation and acceptance gates are in
+[the next implementation roadmap](../plans/next-implementation-roadmap.md).
+Review verification: the focused 2026-12-11 run of
+`test_native_code_signing`, `test_native_bundle`, `test_native_master_state`,
+`test_native_master_ui`, `test_native_master_ui_mt26` and
+`test_native_version_display` completed **223 OK** (source working tree,
+no expected skips). This is a focused source test, not an in-build suite
+or a Windows protected-device observation.
+The full source suite, invoked with the documented `PYTHONPATH=src;tests`
+and pinned `CT2TRAINER_NASM`, completed on 2026-12-11 with **5,278 tests,
+OK, 36 expected skips** (local log `.tools/review-full-suite.log`). It is
+working-tree source evidence; the last in-build suite remains the 0.52.5
+5,271/36 result from `1595bae`. The integrated branch source at
+`77bc00f` then completed run `review-full-suite-final` (2026-12-11):
+**5,305 tests, OK, 36 expected skips**, documented environment, local log
+`.tools/review-full-suite-final.log`. This is source evidence only.
+
+The optional signing path now also invokes `signtool verify /pa /all /tw /v`
+on the final file and refuses errors or warnings. A trusted-certificate
+run and a real Smart App Control launch test are future gates. Microsoft
+currently documents the
+certificate directory as a file offset, recommends Artifact Signing as
+one signing route, and describes Windows-version-dependent Smart App
+Control re-enablement; see the linked primary sources in the roadmap.
+
+Status: **2026-12-11** (0.52.5 released 2026-11-27 - build
 `native-20261127T153032Z-826c36d0` cut from `main` @ `1595bae`,
 in-build suite 5,271 OK / 36 expected skips, `ce_inputs: []` -
 the Great Circle scan-abort fix + widened scan forensics +
