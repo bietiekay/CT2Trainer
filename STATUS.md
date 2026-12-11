@@ -22,6 +22,23 @@ so historical "one-way off" statements below describe the earlier field
 guidance, not a universal current rule. See the
 [active Windows gates](plans/next-implementation-roadmap.md).
 
+**2026-12-11 build candidate (not a release):** `main` @ `db1598a`,
+run `native-20261211T131256Z-8fd79efe`, version 0.52.5. The offline
+in-build suite ran 5,305 tests, OK with 36 expected skips; source inputs
+stayed unchanged and `ce_inputs: []`. The source ZIP
+`CT2Trainer-0.52.5-source.zip` has sha256
+`f29ebe883b7d80b2c0f3b40b1b3ee50bb5e5f8813fc408104f18834e6fb197a7`
+(14,841,533 bytes); the portable Windows ZIP
+`CT2Trainer-0.52.5-windows-portable.zip` has sha256
+`daa9ee1bdc262a0038ece312c3a9a560c43a36f308f0f6f8f766ee1df8ef8c9c`
+(53,131,330 bytes) and contains Converter + Master. The frozen Master
+EXE sha256 is
+`1dc4d29a727e66e022f52cdb5aca20a73fdebac22ea978bafeb40d1e4121013e`.
+All five output hashes and sizes match `build.json`; the Converter GUI
+launched and Master `--help` exited 0. Signing was not configured, so
+SAC/clean-Windows launch and real game behavior remain unverified. The
+published 0.52.5 build from 2026-11-27 remains the last release.
+
 **Updated:** 2026-12-11 (code and roadmap review; the release state is
 unchanged since 2026-11-27). **0.52.5 released** (build
 `native-20261127T153032Z-826c36d0`, cut from `main` @

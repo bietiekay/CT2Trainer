@@ -28,9 +28,9 @@ Deck observations. WIN-1 (`79d952b`), RES-1 (`efa62dd`), REL-1
 (`42811c6`, `92f4775`) and MT-35 (`5d99aba`) source packages are committed
 and pushed on `codex/post-0525-quality`, then merged into `main` as
 `8e2f58d` (2026-12-11, origin and GitHub). The 2026-12-11 review started
-at `f165815`; these changes are
-unbuilt source work, not a 0.52.5 release or a new catalog/game-effect
-measurement. The last released build
+at `f165815`; the packages were initially verified in source, then cut
+as the build candidate below. They are not a new game-effect measurement.
+The last released build
 remains `native-20261127T153032Z-826c36d0` from `1595bae`, with 5,271 OK
 / 36 expected skips in-build and `ce_inputs: []`.
 The focused source review test run (six affected modules, 2026-12-11)
@@ -43,6 +43,16 @@ MT-35, run `review-full-suite-final` on source `77bc00f` (2026-12-11)
 completed 5,305 tests, OK with 36 expected skips (local log
 `.tools/review-full-suite-final.log`, `PYTHONPATH=src;tests`, pinned NASM).
 No build, corpus or game-effect gate was performed by this source run.
+The subsequent **unreleased build candidate** from `main` @ `db1598a`
+is run `native-20261211T131256Z-8fd79efe` (2026-12-11, version 0.52.5):
+offline in-build suite 5,305 tests, OK / 36 expected skips, unchanged
+source inputs, `ce_inputs: []`, Converter/Master signing not configured.
+The source ZIP sha256 is
+`f29ebe883b7d80b2c0f3b40b1b3ee50bb5e5f8813fc408104f18834e6fb197a7`
+(14,841,533 bytes); portable ZIP sha256 is
+`daa9ee1bdc262a0038ece312c3a9a560c43a36f308f0f6f8f766ee1df8ef8c9c`
+(53,131,330 bytes). The candidate does not change the 151/151 static
+load, 193/117,809 blocked or AP-11 0/6,143 observed-effect gates.
 
 ### Active goals
 

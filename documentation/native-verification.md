@@ -1,5 +1,14 @@
 # CT2Trainer Native verification
 
+New unreleased Windows binary candidate: `native-20261211T131256Z-8fd79efe`
+from `main` @ `db1598a` (2026-12-11, version 0.52.5). In-build suite:
+5,305 tests, OK / 36 expected skips, source unchanged, `ce_inputs: []`;
+portable ZIP sha256
+`daa9ee1bdc262a0038ece312c3a9a560c43a36f308f0f6f8f766ee1df8ef8c9c`.
+Converter and Master are unsigned (`not-configured`); this build has no
+clean-Windows/SAC or game-effect acceptance. The 2026-11-27 build remains
+the last published release.
+
 Status: 2026-12-11 source review (0.52.5 remains the latest release;
 build `native-20261127T153032Z-826c36d0`, cut from `main` @ `1595bae`,
 2026-11-27). The unreleased source fixes and open Windows/field gates are in

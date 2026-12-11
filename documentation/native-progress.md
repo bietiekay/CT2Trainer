@@ -6,6 +6,37 @@ the measurement snapshot are tracked in one place:
 confirmed-state detail (builds, suites, acceptance records); when in doubt
 about current status, check the tracker first.
 
+## 2026-12-11 post-0.52.5 build candidate (unreleased)
+
+`scripts/Build-Native.ps1` completed offline run
+`native-20261211T131256Z-8fd79efe` from `main` @ `db1598a` with version
+0.52.5. It verified 75 archived Python/BSD/MIT inputs, restored the pinned
+NASM, and ran the in-build suite: 5,305 tests, OK with 36 expected skips,
+`source_inputs_unchanged: true`, suite log sha256
+`36f063c64eca1f1662409fbcfd061efd0876b5386905ec9e0f660cade6511ec1`.
+`build.json` reports `ce_inputs: []`, `runtime_unverified: true`, and
+Converter/Master `code_signing.signed: false` (`not-configured`). Output
+hashes and byte sizes were independently matched to `build.json` (5/5):
+
+| Artifact | Bytes | SHA-256 |
+| --- | ---: | --- |
+| `CT2Trainer-Template.exe` | 18,004,331 | `b677e44ded76e48bbc156050d8e236bc93c47fb08557c7917bf20a456470ee61` |
+| `CT2Trainer-Converter.exe` | 35,499,479 | `dca69dc7e0434a8a2387546c87f463fc1c648f4e847c4dbcf7de9c74da665e79` |
+| `CT2Trainer-Master.exe` | 18,142,059 | `1dc4d29a727e66e022f52cdb5aca20a73fdebac22ea978bafeb40d1e4121013e` |
+| `CT2Trainer-0.52.5-source.zip` | 14,841,533 | `f29ebe883b7d80b2c0f3b40b1b3ee50bb5e5f8813fc408104f18834e6fb197a7` |
+| `CT2Trainer-0.52.5-windows-portable.zip` | 53,131,330 | `daa9ee1bdc262a0038ece312c3a9a560c43a36f308f0f6f8f766ee1df8ef8c9c` |
+
+The portable ZIP contains Converter and Master. The Master `--help`
+launcher exited 0; the Converter GUI remained running through a bounded
+start test and was closed by the test.
+Both archives passed `zipfile.testzip()` (549 source entries, 16 portable
+entries), and the source archive contains the WIN-1/REL-1/MT-35 files.
+This is a new local binary build,
+not a release or a trusted-signature/SAC/target-game acceptance result.
+The published 0.52.5 build `native-20261127T153032Z-826c36d0` remains
+the last release. Static corpus and observed-effect counts are unchanged
+from the 2026-12-11 source audit below.
+
 ## 2026-12-11 source review and next-work plan (no release cut)
 
 The follow-up source branch `codex/post-0525-quality` contains WIN-1

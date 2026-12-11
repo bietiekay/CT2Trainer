@@ -17,6 +17,11 @@ game effect (AP-11: 0/6,143).
 The [next implementation roadmap](plans/next-implementation-roadmap.md)
 records WIN-1, REL-1, RES-1 and MT-35 as unreleased source work and
 prioritizes the remaining field, Windows execution and UI/UX gates.
+An unreleased Windows binary candidate was built on 2026-12-11 from
+`main` @ `db1598a` (run `native-20261211T131256Z-8fd79efe`, 5,305
+in-build tests OK / 36 expected skips); the 0.52.5 release remains the
+2026-11-27 build. See [native progress](documentation/native-progress.md)
+for the candidate ZIP hashes and signing state.
 
 CT2Trainer is an independently authored converter and Windows trainer for
 `.CT` table files (XML and supported legacy binary formats). It reads a

@@ -28,6 +28,18 @@ synthetic and AP-11 observed effects remain 0/6,143. Read `STATUS.md` and
 `plans/next-implementation-roadmap.md` for current gates; the release
 history below is retained as dated evidence.
 
+**2026-12-11 binary candidate (unreleased):** offline build
+`native-20261211T131256Z-8fd79efe` from `main` @ `db1598a`, version
+0.52.5: in-build suite 5,305 OK / 36 expected skips,
+`source_inputs_unchanged: true`, `ce_inputs: []`, signing not configured.
+Source ZIP `CT2Trainer-0.52.5-source.zip` sha256
+`f29ebe883b7d80b2c0f3b40b1b3ee50bb5e5f8813fc408104f18834e6fb197a7`
+(14,841,533 bytes); portable ZIP
+`CT2Trainer-0.52.5-windows-portable.zip` sha256
+`daa9ee1bdc262a0038ece312c3a9a560c43a36f308f0f6f8f766ee1df8ef8c9c`
+(53,131,330 bytes, Converter + Master). The candidate does not change
+the 2026-11-27 published release or any original-game observation.
+
 **Active outcome (2026-10-26): 100% of the 151 local-only reference-table
 paths (143 distinct hashes) must load and support their intended behavior
 through an independent clean-room implementation.** 0.26 released
