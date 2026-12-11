@@ -29,6 +29,7 @@ from ct2trainer.native.code_signing import (
     DEFAULT_TIMESTAMP_URL,
     SIGN_ENV_PFX,
     SIGN_ENV_PFX_PASSWORD,
+    SIGN_ENV_CERT_SHA1,
     SIGN_ENV_SIGNTOOL,
     SIGN_ENV_TIMESTAMP_URL,
     certificate_table,
@@ -38,6 +39,7 @@ from ct2trainer.native.code_signing import (
     sign_command,
     sign_executable,
     sign_if_configured,
+    verify_executable,
     SigningRefusal,
 )
 
@@ -88,6 +90,24 @@ class SigningConfigTests(unittest.TestCase):
         self.assertEqual(config["pfx_password"], "secret")
         self.assertEqual(config["signtool_path"], "C:\\kits\\signtool.exe")
         self.assertEqual(config["timestamp_url"], "http://ts.example.com")
+
+    def test_current_user_store_thumbprint_has_no_pfx_password(self):
+        digest = "ab " * 19 + "ab"
+        config = resolve_signing_config({SIGN_ENV_CERT_SHA1: digest})
+        self.assertEqual(config["cert_sha1"], "AB" * 20)
+        self.assertIsNone(config["pfx_path"])
+        self.assertIsNone(config["pfx_password"])
+
+    def test_conflicting_or_malformed_store_config_is_named(self):
+        thumbprint = "a" * 40
+        for env in ({SIGN_ENV_CERT_SHA1: thumbprint, SIGN_ENV_PFX: "x.pfx"},
+                    {SIGN_ENV_CERT_SHA1: thumbprint,
+                     SIGN_ENV_PFX_PASSWORD: "secret"},
+                    {SIGN_ENV_CERT_SHA1: "not-hex"}):
+            with self.subTest(env=env):
+                with self.assertRaises(SigningRefusal) as caught:
+                    resolve_signing_config(env)
+                self.assertEqual(caught.exception.code, "sign-config-invalid")
 
 
 class SigningRefusalTests(unittest.TestCase):
@@ -148,6 +168,18 @@ class SignCommandTests(unittest.TestCase):
                                 "/fd", "SHA256", "/p", "pw",
                                 "/tr", DEFAULT_TIMESTAMP_URL, "/td", "SHA256",
                                 "out\\trainer.exe"])
+
+    def test_store_command_contains_no_password_or_pfx(self):
+        argv = sign_command({"signtool_path": "signtool.exe",
+                             "pfx_path": None, "pfx_password": None,
+                             "cert_sha1": "AB" * 20,
+                             "timestamp_url": DEFAULT_TIMESTAMP_URL},
+                            "trainer.exe")
+        self.assertEqual(argv[:8], ["signtool.exe", "sign", "/v",
+                                     "/sha1", "AB" * 20, "/s", "My",
+                                     "/fd"])
+        self.assertNotIn("/p", argv)
+        self.assertNotIn("/f", argv)
 
 
 class _Recorder:
@@ -271,7 +303,7 @@ class SignExecutableTests(unittest.TestCase):
             self.assertEqual(recorder.argv, expected)
 
 
-def make_pe(with_certificate=None, cert_rva=None, cert_directory_size=None,
+def make_pe(with_certificate=None, cert_file_offset=None, cert_directory_size=None,
             cert_revision=0x0200, cert_type=0x0001, declared_length=None):
     """Assemble a minimal x64 PE file with one section.
 
@@ -310,7 +342,7 @@ def make_pe(with_certificate=None, cert_rva=None, cert_directory_size=None,
     if with_certificate is not None:
         body[0x100:0x100 + len(with_certificate)] = with_certificate
         struct.pack_into("<II", optional, 112 + 32,
-                         cert_rva if cert_rva is not None else 0x1100,
+                         cert_file_offset if cert_file_offset is not None else 368 + 0x100,
                          cert_directory_size if cert_directory_size is not None
                          else len(with_certificate))
     return bytes(dos + coff + optional + section + body)
@@ -354,10 +386,9 @@ class CertificateTableTests(unittest.TestCase):
         # Field catch 2026-11-21: signtool's layout for PEs with a file
         # overlay (every frozen trainer is a PyInstaller onefile
         # executable) appends the certificate table after the overlay and
-        # sets the security directory RVA to its file offset - no section
-        # covers the RVA.  Windows verifies such signatures (proven with
-        # Get-AuthenticodeSignature on the signed 0.52.1 master), so the
-        # fallback must pass the same well-formed proof.
+        # sets the security directory address to its file offset.
+        # Windows verifies such signatures (proven with
+        # Get-AuthenticodeSignature on the signed 0.52.1 master).
         cert = make_cert(cert_type=0x0002)
         data = bytearray(make_pe())
         offset = len(data)
@@ -386,10 +417,21 @@ class CertificateTableTests(unittest.TestCase):
                                     r"certificate table length mismatch"):
             certificate_table(bytes(data))
 
-    def test_unmapped_rva_is_named_refusal(self):
+    def test_file_offset_inside_virtual_section_still_uses_file_offset(self):
+        cert = make_cert(cert_type=0x0002)
+        data = bytearray(make_pe())
+        offset = 0x1100  # Numerically inside the section's virtual range.
+        data.extend(b"\x00" * (offset - len(data)))
+        data.extend(cert)
+        struct.pack_into("<II", data, 232, offset, len(cert))
+        facts = certificate_table(bytes(data))
+        self.assertEqual(facts["certificate_offset"], offset)
+        self.assertEqual(facts["certificate_length"], len(cert))
+
+    def test_out_of_bounds_file_offset_is_named_refusal(self):
         with self.assertRaisesRegex(SigningRefusal, r"sign-verification-failed"):
             certificate_table(make_pe(with_certificate=make_cert(),
-                                      cert_rva=0x9000))
+                                      cert_file_offset=0x9000))
 
     def test_truncated_certificate_is_named_refusal(self):
         with self.assertRaisesRegex(SigningRefusal, r"sign-verification-failed"):
@@ -488,6 +530,139 @@ class SignAndVerifyTests(unittest.TestCase):
             with self.assertRaises(SigningRefusal) as caught:
                 sign_and_verify(target, config, run=no_op_run)
             self.assertEqual(caught.exception.code, "sign-verification-failed")
+
+
+class AuthenticodeVerifyTests(unittest.TestCase):
+    def test_verify_uses_application_policy_all_signatures_and_timestamp(self):
+        recorder = _Recorder(SimpleNamespace(
+            returncode=0, stdout="Signer: Example; chain trusted; timestamp ok",
+            stderr=""))
+        facts = verify_executable("trainer.exe", "signtool.exe", run=recorder)
+        self.assertEqual(recorder.argv,
+                         ["signtool.exe", "verify", "/pa", "/all", "/tw",
+                          "/v", "trainer.exe"])
+        self.assertEqual(facts["policy"], "default-authenticode")
+        self.assertTrue(facts["all_signatures"])
+        self.assertTrue(facts["timestamp_required"])
+        self.assertIn("chain trusted", facts["evidence"])
+
+    def test_verify_refuses_untrusted_tampered_and_warning_results(self):
+        for code, detail in ((1, "certificate not trusted"),
+                             (1, "file hash mismatch"),
+                             (2, "not timestamped")):
+            with self.subTest(code=code, detail=detail):
+                result = SimpleNamespace(returncode=code, stdout=detail,
+                                         stderr="")
+                with self.assertRaises(SigningRefusal) as caught:
+                    verify_executable("trainer.exe", "signtool.exe",
+                                      run=lambda argv: result)
+                self.assertEqual(caught.exception.code,
+                                 "sign-verification-failed")
+                self.assertIn(detail, caught.exception.detail)
+
+    def test_verify_timeout_and_start_error_are_named(self):
+        for error in (subprocess.TimeoutExpired("signtool", 300),
+                      OSError("denied")):
+            with self.subTest(error=type(error).__name__):
+                def fail(argv):
+                    raise error
+                with self.assertRaises(SigningRefusal) as caught:
+                    verify_executable("trainer.exe", "signtool.exe",
+                                      run=fail)
+                self.assertEqual(caught.exception.code,
+                                 "sign-verification-failed")
+
+    def test_signing_success_requires_second_verification_call(self):
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name)
+            target = root / "trainer.exe"
+            target.write_bytes(make_pe())
+            (root / "cert.pfx").write_bytes(b"fake")
+            (root / "signtool.exe").write_bytes(b"fake")
+            config = {"pfx_path": str(root / "cert.pfx"),
+                      "pfx_password": None,
+                      "signtool_path": str(root / "signtool.exe"),
+                      "timestamp_url": DEFAULT_TIMESTAMP_URL}
+            calls = []
+
+            def run(argv):
+                calls.append(list(argv))
+                if argv[1] == "sign":
+                    target.write_bytes(make_pe(with_certificate=make_cert()))
+                return SimpleNamespace(returncode=0,
+                                       stdout="signer and chain ok", stderr="")
+
+            facts = sign_and_verify(target, config, run=run)
+            self.assertEqual([call[1] for call in calls], ["sign", "verify"])
+            self.assertTrue(facts["signed"])
+            self.assertTrue(facts["verification"]["timestamp_required"])
+
+    def test_password_is_redacted_from_signtool_evidence(self):
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name)
+            target = root / "trainer.exe"
+            target.write_bytes(make_pe())
+            (root / "cert.pfx").write_bytes(b"fake")
+            (root / "signtool.exe").write_bytes(b"fake")
+            config = {"pfx_path": str(root / "cert.pfx"),
+                      "pfx_password": "secret-123",
+                      "signtool_path": str(root / "signtool.exe"),
+                      "timestamp_url": DEFAULT_TIMESTAMP_URL}
+            result = SimpleNamespace(returncode=1,
+                                     stdout="failed secret-123", stderr="")
+            with self.assertRaises(SigningRefusal) as caught:
+                sign_executable(target, config, run=lambda argv: result)
+            self.assertNotIn("secret-123", caught.exception.detail)
+            self.assertIn("[redacted]", caught.exception.detail)
+
+    def test_store_config_signs_without_pfx_argument(self):
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name)
+            target = root / "trainer.exe"
+            target.write_bytes(make_pe())
+            signtool = root / "signtool.exe"
+            signtool.write_bytes(b"fake")
+            calls = []
+
+            def run(argv):
+                calls.append(list(argv))
+                if argv[1] == "sign":
+                    target.write_bytes(make_pe(with_certificate=make_cert()))
+                return SimpleNamespace(returncode=0, stdout="ok", stderr="")
+
+            facts = sign_if_configured(
+                target,
+                env={SIGN_ENV_CERT_SHA1: "AB" * 20,
+                     SIGN_ENV_SIGNTOOL: str(signtool)},
+                run=run)
+            self.assertTrue(facts["signed"])
+            self.assertIn("/sha1", calls[0])
+            self.assertNotIn("/f", calls[0])
+            self.assertNotIn("/p", calls[0])
+
+    def test_signed_shape_with_failed_trust_check_is_refused(self):
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name)
+            target = root / "trainer.exe"
+            target.write_bytes(make_pe())
+            (root / "cert.pfx").write_bytes(b"fake")
+            (root / "signtool.exe").write_bytes(b"fake")
+            config = {"pfx_path": str(root / "cert.pfx"),
+                      "pfx_password": None,
+                      "signtool_path": str(root / "signtool.exe"),
+                      "timestamp_url": DEFAULT_TIMESTAMP_URL}
+
+            def run(argv):
+                if argv[1] == "sign":
+                    target.write_bytes(make_pe(with_certificate=make_cert()))
+                    return SimpleNamespace(returncode=0, stdout="ok", stderr="")
+                return SimpleNamespace(returncode=1,
+                                       stdout="file digest mismatch", stderr="")
+
+            with self.assertRaises(SigningRefusal) as caught:
+                sign_and_verify(target, config, run=run)
+            self.assertEqual(caught.exception.code,
+                             "sign-verification-failed")
 
 
 class RunTestsEnvStripTests(unittest.TestCase):

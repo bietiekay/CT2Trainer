@@ -129,14 +129,15 @@ designed for touch operation on a Steam Deck:
 - Amber banners report hotkey conflicts and a failed table-Lua bootstrap
   (record scripts stay inactive then).
 
-## 8. Windows Security (Smart App Control)
+## 7. Windows Security (Smart App Control)
 
-If Windows Security blocks the converter, the master trainer or a
-generated trainer under **Smart App Control**, the executable is unsigned
-and Smart App Control does not trust it. Smart App Control blocks by
-binary hash, offers **no per-app "allow" option**, and on Windows 11
-turning it off is a **one-way switch** (re-enabling requires a system
-reset). Two ways forward:
+If Windows Security blocks the converter, the Master Trainer or a
+generated trainer under **Smart App Control**, check that file's signature
+and the Windows protection result. The 0.52.5 release binaries are
+unsigned. Smart App Control offers **no per-app "allow" option**; a valid
+signature from a trusted provider is the supported publishing path.
+Whether Smart App Control can be re-enabled after turning it off depends
+on the Windows update and device state (see [Microsoft's current FAQ](https://support.microsoft.com/en-us/windows/security/threat-malware-protection/smart-app-control-frequently-asked-questions)).
 
 **Option A - code-sign the binaries (recommended, durable).** Obtain a
 code-signing certificate from a trusted public CA (an OV or EV
@@ -154,24 +155,36 @@ $env:CT2TRAINER_SIGNTOOL = "C:\Program Files (x86)\Windows Kits\10\bin\<version>
 $env:CT2TRAINER_SIGN_TIMESTAMP_URL = "http://timestamp.digicert.com"
 ```
 
-Every EXE produced in that session is then Authenticode-signed with
-signtool (SHA-256 digest, RFC-3161 timestamp) - the converter and
-master trainer on a source build, and every trainer you generate - and
-the certificate table is re-proven before the file is published.
+Alternatively, provision a trusted signing certificate and private key in
+the current user's Windows `My` store and set its 40-digit SHA-1
+thumbprint as `CT2TRAINER_SIGN_CERT_SHA1` instead of the PFX variables.
+This path keeps a PFX password out of SignTool's process arguments;
+configuring both identity paths is refused. The legacy PFX path still
+uses SignTool's `/p` argument.
+
+The configured path signs the converter and Master on a source build,
+and each generated trainer, with signtool (SHA-256 digest and RFC-3161
+timestamp). The post-0.52.5 source path checks the PE certificate-table
+structure and runs `signtool verify /pa /all /tw /v` on the final file;
+a verification failure or warning refuses publication. Release 0.52.5
+predates this check and was unsigned. Test actual launch with Smart App
+Control on before claiming that a signed release runs on a protected
+Windows device.
 Trainers generated before a certificate was installed must be
 **regenerated** to carry the signature. A configured signing that
 fails refuses the build / the generation with a named reason (`sign-…`
 refusal in the status line / build log); it never ships an unsigned
-binary. Without `CT2TRAINER_SIGN_PFX` the unsigned flow is
+binary. Without a configured signing identity the unsigned flow is
 byte-identical and no signing happens at all.
 
-**Option B - turn off Smart App Control (one-way).** Windows Security →
+**Option B - turn off Smart App Control on your own device.** Windows Security →
 *App & browser control* → *Smart App Control settings* → *Turn off
-Smart App Control*. The binaries then run, but the switch stays off
-until a system reset, and the protection it offers is gone for every
-other unsigned binary on the machine as well.
+Smart App Control*. This disables that protection for other apps too;
+check the device's Windows version and settings for the available
+re-enable path. Disabling it is a device-wide choice, not a CT2Trainer
+setting.
 
-## 7. Final acceptance
+## 8. Final acceptance
 
 Final acceptance is **separate on Windows and on a real Steam Deck under
 Proton with touch operation**; fixture tests and a green build do not
