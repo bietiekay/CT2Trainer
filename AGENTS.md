@@ -15,7 +15,8 @@ synthetic matrix or carry stale counts into this overview.
 **2026-12-11 handoff:** The current release remains 0.52.5 (build
 `native-20261127T153032Z-826c36d0` from `1595bae`). The unreleased
 `codex/post-0525-quality` branch through source `77bc00f` contains
-WIN-1, REL-1, RES-1, MT-35 and the review corrections. Integrated source
+WIN-1, REL-1, RES-1, MT-35 and the review corrections; it was merged into
+`main` as `8e2f58d` (2026-12-11, both remotes). Integrated source
 run `review-full-suite-final` (2026-12-11) ran 5,305 tests, OK with 36
 expected skips. No new game or platform field observation was recorded.
 Source audit `blocked-catalog-post-0525` on `1e6dc8c`

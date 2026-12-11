@@ -2,7 +2,7 @@
 
 **2026-12-11 source work:** WIN-1, REL-1, RES-1 and MT-35 are implemented
 and pushed on `codex/post-0525-quality` through `77bc00f` (including the
-review fixes).
+review fixes), then merged into `main` as `8e2f58d` on 2026-12-11.
 WIN-1 now invokes SignTool trust/timestamp verification for a configured
 signed final EXE, and REL-1 preserves refused Master documents and rolls
 back a generated EXE on a detected report-publish failure. RES-1 adds
