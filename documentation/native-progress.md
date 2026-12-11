@@ -17,6 +17,8 @@ with rollback on a detected report-publish failure), and MT-35 (responsive
 Master waiting view and 11-column horizontal access; 312 Master-UI tests
 OK). Commits: WIN-1 `79d952b`, RES-1 `efa62dd`, REL-1 `42811c6` plus
 `92f4775`, MT-35 `5d99aba`; each was pushed after its package completed.
+The integrated branch was merged into `main` as `8e2f58d` on 2026-12-11
+and pushed to origin and GitHub; this merge did not cut a release.
 This is source-level evidence; no new build, original-table
 Great Circle effect, trusted signature or SAC launch has been observed.
 The follow-up static source audit `blocked-catalog-post-0525` on

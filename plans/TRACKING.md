@@ -26,8 +26,9 @@ evidence, WIN-2 clean signed Windows execution, RES-1 owned-target timing,
 UX-1 measured DPI/keyboard/touch behavior, then continuing RT-6/AP-11 and
 Deck observations. WIN-1 (`79d952b`), RES-1 (`efa62dd`), REL-1
 (`42811c6`, `92f4775`) and MT-35 (`5d99aba`) source packages are committed
-and pushed on `codex/post-0525-quality`. The 2026-12-11 review started at
-`f165815`; these changes are
+and pushed on `codex/post-0525-quality`, then merged into `main` as
+`8e2f58d` (2026-12-11, origin and GitHub). The 2026-12-11 review started
+at `f165815`; these changes are
 unbuilt source work, not a 0.52.5 release or a new catalog/game-effect
 measurement. The last released build
 remains `native-20261127T153032Z-826c36d0` from `1595bae`, with 5,271 OK
