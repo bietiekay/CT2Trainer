@@ -4,8 +4,9 @@ This is the active implementation queue after the 0.52.5 release. The
 release build `native-20261127T153032Z-826c36d0` came from `main` at
 `1595bae`; the review began at `f165815` (documentation-only commits since
 the release). The frozen local corpus is 151 paths / 143 hashes, with
-117,616 supported and 193 blocked of 117,809 plan entries in run
-`blocked-catalog-0523-great-circle` (2026-11-26). The synthetic matrix is
+117,616 supported and 193 blocked of 117,809 plan entries in source run
+`blocked-catalog-post-0525` (`1e6dc8c`, 2026-12-11, zero aggregate delta
+vs `blocked-catalog-0523-great-circle`). The synthetic matrix is
 42/42; observed AP-11 game effects remain 0/6,143. No review fix or
 documentation edit changes these measurements. Re-measure after a code
 change that touches table parsing, compilation or plan admission.

@@ -7,6 +7,11 @@ the repository's `documentation/code-review-2026-12-11.md`; they are not
 yet build evidence. Integrated source run `review-full-suite-final` on
 `77bc00f` (2026-12-11) ran 5,305 tests, OK with 36 expected skips; the
 last in-build suite remains the 0.52.5 result (5,271/36).
+Local static audit `blocked-catalog-post-0525` on source `1e6dc8c`
+(2026-12-11, 151/151 manifest-matched paths, 143 hashes) reconfirmed
+117,616 supported and 193 blocked of 117,809 plan entries, zero aggregate
+delta against the previous source audit; AP-11 observed effects remain
+0/6,143.
 
 This document records the **current** verification state of the
 independent CT2Trainer Native edition: what is proven, how it is

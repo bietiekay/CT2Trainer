@@ -9,10 +9,14 @@ back a generated EXE on a detected report-publish failure. RES-1 adds
 bounded module-scan progress/deadlines and recovery fault tests. MT-35
 adds a responsive Master waiting view; 312 Master-UI tests passed. These
 changes are source evidence only: no new ZIP, trusted signed build, SAC
-launch, original-game observation or catalog run has been recorded. The
-integrated source suite on `77bc00f` ran 5,305 tests, OK with 36 expected
-skips (`review-full-suite-final`, 2026-12-11). The
-0.52.5 binaries remain unsigned. Microsoft now
+launch or original-game observation has been recorded. Source audit
+`blocked-catalog-post-0525` on `1e6dc8c` (2026-12-11, three local
+`catalog-030-details-spec-{1,2,3}.json` chunks) reconfirmed 151/151
+paths / 143 hashes, 117,616 supported and 193 blocked of 117,809 plan
+entries, zero aggregate delta versus `blocked-catalog-0523-great-circle`.
+The integrated source suite on `77bc00f` ran 5,305 tests, OK with 36
+expected skips (`review-full-suite-final`, 2026-12-11). The 0.52.5
+binaries remain unsigned. Microsoft now
 documents re-enabling Smart App Control on some updated Windows devices,
 so historical "one-way off" statements below describe the earlier field
 guidance, not a universal current rule. See the

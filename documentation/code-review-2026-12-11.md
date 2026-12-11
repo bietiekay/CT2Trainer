@@ -54,7 +54,7 @@ Control launch and Deck/Proton execution require field evidence.
    navigation. Measured 100/150/200% DPI runs and MT-36/37 blocking,
    focus and touch work remain open.
 5. **The 100% reference-table outcome is open.** The latest local static
-   run `blocked-catalog-0523-great-circle` (2026-11-26) says 151/151
+   run `blocked-catalog-post-0525` (`1e6dc8c`, 2026-12-11) says 151/151
    paths load, 117,616/117,809 plan entries supported and 193 blocked;
    the 42/42 matrix is synthetic, and AP-11 observed effects remain
    0/6,143. Clean Windows and real Deck acceptance are separate gates.

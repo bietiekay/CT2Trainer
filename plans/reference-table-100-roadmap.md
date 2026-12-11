@@ -4,8 +4,9 @@ Status: 2026-12-11 (reviewed; the release state is unchanged since
 0.52.5, 2026-11-27). Active plan; RT-3, RT-4.1…RT-4.6 and RT-5 (items
 A–G) are complete (RT-5 complete 2026-10-31), the 0.44-0.51
 compatibility lanes closed the remaining census classes, and the
-current catalog baseline is `blocked-catalog-luacall-binding` /
-`blocked-catalog-0523-great-circle`: 193 blocked of 117,809 plan
+current source audit is `blocked-catalog-post-0525` (`1e6dc8c`,
+2026-12-11, zero aggregate delta vs `blocked-catalog-0523-great-circle`):
+193 blocked of 117,809 plan
 entries, 151/151 tables load, zero load errors (current release
 0.52.5, 2026-11-27). The Great Circle crash confirmation (WER dumps +
 the 0.31-vs-0.52.5 A/B run) and RT-6/AP-11/Deck observations need field

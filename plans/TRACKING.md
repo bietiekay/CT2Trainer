@@ -9,10 +9,12 @@ new evidence changes a count, gate, build or next step.
 The active objective is [100% support of the local reference tables](reference-table-100-roadmap.md).
 The 0.16 Wave-4 package set is complete. The 42/42 feature matrix proves
 coverage of the 30 pinned **synthetic** cases, not the 151 original-table
-paths (143 distinct hashes). The latest local-only original-table catalog
-has 193 blocked of 117,809 plan entries (baseline
-`blocked-catalog-0523-great-circle`, 2026-11-26, zero delta vs
-`blocked-catalog-luacall-binding`); all 151 paths load with zero load
+paths (143 distinct hashes). The latest local-only original-table audit
+`blocked-catalog-post-0525` (2026-12-11, source `1e6dc8c`, three local
+`catalog-030-details-spec-{1,2,3}.json` chunks) has 193 blocked and
+117,616 supported of 117,809 plan entries (12,974 headings / 104,467
+actionable), zero aggregate delta vs `blocked-catalog-0523-great-circle`
+(2026-11-26); all 151 paths load with zero load
 errors, and the current release is 0.52.5 (2026-11-27). The figures below
 describing earlier waves and old `ready` package states are historical
 baselines; use the goals and queue immediately below for active work. No

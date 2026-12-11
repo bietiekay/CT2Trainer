@@ -18,8 +18,20 @@ Master waiting view and 11-column horizontal access; 312 Master-UI tests
 OK). Commits: WIN-1 `79d952b`, RES-1 `efa62dd`, REL-1 `42811c6` plus
 `92f4775`, MT-35 `5d99aba`; each was pushed after its package completed.
 This is source-level evidence; no new build, original-table
-catalog, Great Circle effect, trusted signature or SAC launch has been
-observed. The release and corpus denominators below remain the baseline.
+Great Circle effect, trusted signature or SAC launch has been observed.
+The follow-up static source audit `blocked-catalog-post-0525` on
+`1e6dc8c` (2026-12-11, local input chunks
+`catalog-030-details-spec-{1,2,3}.json`) re-read all 151 manifest-matched
+table paths (143 distinct hashes; all process bindings matched): 117,809
+total / 117,616 supported / 12,974 headings / 104,467 actionable / 193
+blocked, zero aggregate delta against `blocked-catalog-0523-great-circle`.
+The three spec sha256 values in chunk order were
+`2239a48fe6ecc3c47e346458edd3145e82137ff38d32f248e767d83a742450f6`,
+`69248991471918d4f5b88aade90595a40e6bacf83658f9910406a0983cfbb82a`,
+and `bfba5fdd18cf0a8510af7e688412deba955e47019e38f811288a35410c78d1df`;
+the output reports remain local under `.tools/`.
+This is original-table static coverage, not an observed game effect. The
+release build and AP-11 effect denominators below remain unchanged.
 
 Review input: clean `main` at `f165815`, with 0.52.5 release content
 `1595bae` and build `native-20261127T153032Z-826c36d0` as the last
@@ -30,8 +42,8 @@ description below recorded an RVA-based assumption), package version
 metadata (`pyproject.toml` still said 0.9.0-rc2), Master settings
 preservation/atomic writes, and same-name multi-root live-status rows.
 The changes await the next offline build and release; they do not revise
-the 0.52.5 ZIPs or their hashes. The current catalog remains the local
-`blocked-catalog-0523-great-circle` run (2026-11-26; 151 paths / 143
+the 0.52.5 ZIPs or their hashes. At the initial review, the catalog was
+`blocked-catalog-0523-great-circle` (2026-11-26; 151 paths / 143
 hashes; 117,616 supported and 193 blocked of 117,809 plan entries), the
 synthetic matrix remains 42/42, and observed AP-11 effects remain
 0/6,143. No new original-table or game-effect measurement was made by
