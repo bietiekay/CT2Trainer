@@ -1,6 +1,6 @@
 # CT2Trainer: independent runtime and redistribution
 
-Status: 2026-12-08 (0.52.5).
+Status: 2026-12-23 (0.52.5).
 
 CT2Trainer independently implements the CT converter and Windows trainer.
 Its build and exported source use no CE implementation, patched Lua DLL, resources,
@@ -23,7 +23,7 @@ passed 5,271 tests with 36 expected skips (2026-11-27); the 0.52.5
 in-build suite is 5,271/36. The 42/42 feature matrix is measured over
 the 30-table synthetic corpus; the separate local-only static catalog
 of the full real reference corpus has 193 of 117,809 plan entries
-blocked (baseline `blocked-catalog-luacall-binding`; all 151/151 table
+blocked (baseline `blocked-catalog-post-0525`; all 151/151 table
 paths load).
 Static IL2CPP file analysis is available in the source CLI (`ct2trainer native
 il2cpp`) and as a frozen binary adapter
@@ -120,7 +120,7 @@ The current 30-table synthetic corpus measures **6,143 expected actions**
 (records minus navigation; 1,291 groups counted separately) per
 `gap_inventory/gap-report.json`. The feature matrix covers 42/42 in-scope
 features (7,475/7,475 action-weighted), but the full real reference corpus is
-not fully supported: the local-only static catalog has 193 of 117,809 plan entries blocked (baseline `blocked-catalog-luacall-binding`; every remaining row is covered by a documented gate or a 0.44-0.51 ratification lane). AP-11 has 0 confirmed real-game actions and runtime acceptance remains
+not fully supported: the local-only static catalog has 193 of 117,809 plan entries blocked (baseline `blocked-catalog-post-0525`; every remaining row is covered by a documented gate or a 0.44-0.51 ratification lane). AP-11 has 0 confirmed real-game actions and runtime acceptance remains
 `runtime_unverified: true`. Per-record and per-gap detail is in
 [native-semantic-denominator.md](native-semantic-denominator.md). Static
 admission and synthetic linking do not demonstrate game behavior. The October

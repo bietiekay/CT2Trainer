@@ -4,7 +4,7 @@ For a concise explanation of these measurements and the overall goal,
 see [Current status](../STATUS.md). Update it with this tracker whenever
 new evidence changes a count, gate, build or next step.
 
-## Current decision (2026-10-20, reviewed 2026-12-11)
+## Current decision (2026-10-20, reviewed 2026-12-23)
 
 The active objective is [100% support of the local reference tables](reference-table-100-roadmap.md).
 The 0.16 Wave-4 package set is complete. The 42/42 feature matrix proves
@@ -53,6 +53,21 @@ The source ZIP sha256 is
 `daa9ee1bdc262a0038ece312c3a9a560c43a36f308f0f6f8f766ee1df8ef8c9c`
 (53,131,330 bytes). The candidate does not change the 151/151 static
 load, 193/117,809 blocked or AP-11 0/6,143 observed-effect gates.
+
+### 2026-12-23 code review gate
+
+The review at `a91b088` completed the full native suite with **5,305 tests,
+OK / 36 expected skips** (683.818 s; local log
+`review-full-suite-20261223-long.log`) and the focused review modules with
+**408 tests, OK**. It opened **STATE-1**: non-finite JSON can escape named
+refusals in Master state loaders, `save_master_state` can overwrite a
+corrupted existing document, and strict JSON/error handling is inconsistent.
+It also opened **UX-2** for long recent-table labels in MT-35 and for stale
+generated SAC documentation. The detailed findings and reproduction evidence
+are in [code-review-2026-12-23.md](../documentation/code-review-2026-12-23.md).
+The review was documentation-only: no source code, release, catalog count or
+AP-11 observation changed. The next implementation roadmap gives STATE-1
+priority before the next build.
 
 ### Active goals
 

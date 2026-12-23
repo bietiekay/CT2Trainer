@@ -1,6 +1,6 @@
 # Documentation index
 
-Status: 2026-12-11 review (0.52.5 remains the current release build
+Status: 2026-12-23 review (0.52.5 remains the current release build
 `native-20261127T153032Z-826c36d0`, cut from `main` @ `1595bae`,
 2026-11-27). These files are the permanent project
 documentation for humans and further agents. All documents refer to the
@@ -36,6 +36,8 @@ is maintained in English.
   the 0.52.5 release.
 - [2026-12-11 code review](code-review-2026-12-11.md): confirmed defects,
   source fixes, test evidence and remaining risks.
+- [2026-12-23 code review](code-review-2026-12-23.md): current code/project
+  review, new STATE-1 and UX-2 findings, verification evidence and next steps.
 - [AP-11 game campaign](native-ap11-campaign.md): the real-game campaign
   manifest, per-table procedure, report format and ingestion tooling.
 - [Subagent lane rules](subagent-lane-rules.md): the operational contract

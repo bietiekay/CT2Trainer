@@ -1,6 +1,6 @@
 # CT2Trainer derivation and design intent
 
-Status: 2026-12-08 (0.52.5; current corpus run `w4b4-case30-20261020081722Z`).
+Status: 2026-12-23 (0.52.5; current corpus run `w4b4-case30-20261020081722Z`).
 
 This document explains why the CT2Trainer Native edition exists, how it was
 derived from the public Cheat Engine contract without using CE
@@ -49,7 +49,7 @@ supported.
   7,475/7,475 action-weighted). This is coverage against the pinned synthetic
   corpus and is not full support for the real reference corpus. The separate
   full-corpus static catalog status is **193 of 117,809 plan entries blocked**
-  (baseline `blocked-catalog-luacall-binding`; all 151/151 table paths load,
+  (baseline `blocked-catalog-post-0525` (2026-12-11); all 151/151 table paths load,
   every remaining row covered by a documented gate or a 0.44-0.51
   ratification lane).
 - AP-11 remains separate: **0 of 6,143 expected actions** have confirmed real

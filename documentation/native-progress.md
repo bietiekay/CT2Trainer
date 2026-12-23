@@ -6,6 +6,27 @@ the measurement snapshot are tracked in one place:
 confirmed-state detail (builds, suites, acceptance records); when in doubt
 about current status, check the tracker first.
 
+## 2026-12-23 code and project review (documentation-only follow-up)
+
+The clean `main` checkout at `a91b088` was reviewed against the current
+code, tests, build candidate and documentation. The full native suite
+completed **5,305 tests, OK / 36 expected skips** in 683.818 s (local log
+`review-full-suite-20261223-long.log`); the focused review modules completed
+**408 tests, OK**. The review opened **STATE-1**: non-finite JSON can escape
+named refusals in Master state loaders, `save_master_state` can overwrite a
+corrupted existing document, and strict JSON/error handling is inconsistent.
+It also opened **UX-2** for long recent-table labels in the MT-35 layout and
+for stale generated SAC documentation. See
+[code-review-2026-12-23.md](code-review-2026-12-23.md) for the reproducible
+findings and acceptance gates.
+
+This was a documentation-only review pass. No source file, release version,
+catalog count or AP-11 observation changed. The published 0.52.5 release
+remains `native-20261127T153032Z-826c36d0` from `1595bae`; the 2026-12-11
+candidate remains unreleased. The latest static catalog remains
+`blocked-catalog-post-0525` (151/151 paths, 117,616 supported, 193 blocked
+of 117,809 plan entries), and AP-11 remains 0/6,143 observed effects.
+
 ## 2026-12-11 post-0.52.5 build candidate (unreleased)
 
 `scripts/Build-Native.ps1` completed offline run
@@ -105,7 +126,7 @@ certificate directory as a file offset, recommends Artifact Signing as
 one signing route, and describes Windows-version-dependent Smart App
 Control re-enablement; see the linked primary sources in the roadmap.
 
-Status: **2026-12-11** (0.52.5 released 2026-11-27 - build
+Status: **2026-12-11 historical snapshot** (0.52.5 released 2026-11-27 - build
 `native-20261127T153032Z-826c36d0` cut from `main` @ `1595bae`,
 in-build suite 5,271 OK / 36 expected skips, `ce_inputs: []` -
 the Great Circle scan-abort fix + widened scan forensics +

@@ -40,6 +40,17 @@ Source ZIP `CT2Trainer-0.52.5-source.zip` sha256
 (53,131,330 bytes, Converter + Master). The candidate does not change
 the 2026-11-27 published release or any original-game observation.
 
+**2026-12-23 review handoff:** `main` @ `a91b088` was reviewed against the
+current code, tests, build candidate and documentation. The full native suite
+completed **5,305 tests, OK / 36 expected skips** (683.818 s), and the focused
+review modules completed **408 tests, OK**. The review opened **STATE-1**
+(non-finite JSON and inconsistent strict-error handling in Master state
+loaders, plus save-time overwrite of a corrupted existing document) and
+**UX-2** (long recent-table MT-35 layout and stale generated SAC documentation).
+See `documentation/code-review-2026-12-23.md` and
+`plans/next-implementation-roadmap.md`. This was a documentation-only review
+pass: no source code, release, catalog count or AP-11 observation changed.
+
 **Active outcome (2026-10-26): 100% of the 151 local-only reference-table
 paths (143 distinct hashes) must load and support their intended behavior
 through an independent clean-room implementation.** 0.26 released

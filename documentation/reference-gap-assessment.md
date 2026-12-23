@@ -4,9 +4,10 @@ Status: **historical baseline, 2026-10-13** — consolidated from four
 read-only analysis lanes plus root-owned recompilation and behavior
 reference verification. Its counts and proposed fixes below describe the
 pre-Wave-1 baseline and are retained as history. Current status
-(2026-10-20): Wave 4 is complete; the feature matrix is 42/42 (7,475/7,475);
-the reference-corpus catalog is 2,698 blocked of 117,624 plan entries
-(114,926 supported, including 58,950 staged; one whole-table error).
+(2026-12-23): the feature matrix is 42/42 (7,475/7,475); the current
+reference-corpus catalog is 193 blocked of 117,809 plan entries
+(117,616 supported; baseline `blocked-catalog-post-0525`, 2026-12-11).
+The 2026-10-20 measurement (2,698 of 117,624) is historical.
 `plans/TRACKING.md` is the current source of truth, and the
 [reference-table roadmap](../plans/reference-table-100-roadmap.md) tracks
 remaining catalog work. Sections 1–8 below are the 2026-10-13 baseline;

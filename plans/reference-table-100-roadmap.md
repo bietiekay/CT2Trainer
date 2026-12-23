@@ -1,6 +1,6 @@
 # Reference-table 100% roadmap
 
-Status: 2026-12-11 (reviewed; the release state is unchanged since
+Status: 2026-12-23 (reviewed; the release state is unchanged since
 0.52.5, 2026-11-27). Active plan; RT-3, RT-4.1…RT-4.6 and RT-5 (items
 A–G) are complete (RT-5 complete 2026-10-31), the 0.44-0.51
 compatibility lanes closed the remaining census classes, and the
@@ -17,6 +17,10 @@ implementation history; this document defines the next work.
 [TRACKING.md](TRACKING.md) is the status ledger.
 The prioritized implementation queue is
 [next-implementation-roadmap.md](next-implementation-roadmap.md).
+The 2026-12-23 code review added STATE-1 (strict Master-state JSON and
+refusal-safe persistence) and UX-2 (long recent-table layout and generated
+SAC documentation) to the active queue. See
+[code-review-2026-12-23.md](../documentation/code-review-2026-12-23.md).
 
 ## Outcome and measurement
 

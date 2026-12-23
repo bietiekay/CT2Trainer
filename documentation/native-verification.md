@@ -9,11 +9,12 @@ Converter and Master are unsigned (`not-configured`); this build has no
 clean-Windows/SAC or game-effect acceptance. The 2026-11-27 build remains
 the last published release.
 
-Status: 2026-12-11 source review (0.52.5 remains the latest release;
+Status: 2026-12-23 code and project review (0.52.5 remains the latest release;
 build `native-20261127T153032Z-826c36d0`, cut from `main` @ `1595bae`,
-2026-11-27). The unreleased source fixes and open Windows/field gates are in
-the repository's `documentation/code-review-2026-12-11.md`; they are not
-yet build evidence. Integrated source run `review-full-suite-final` on
+2026-11-27). The 2026-12-23 review is recorded in the repository's
+`documentation/code-review-2026-12-23.md`; the 2026-12-11 candidate and the
+integrated source run provide source/build evidence, not release or field
+acceptance. Integrated source run `review-full-suite-final` on
 `77bc00f` (2026-12-11) ran 5,305 tests, OK with 36 expected skips; the
 last in-build suite remains the 0.52.5 result (5,271/36).
 Local static audit `blocked-catalog-post-0525` on source `1e6dc8c`
@@ -22,13 +23,20 @@ Local static audit `blocked-catalog-post-0525` on source `1e6dc8c`
 delta against the previous source audit; AP-11 observed effects remain
 0/6,143.
 
+The 2026-12-23 review at `a91b088` completed **5,305 tests, OK / 36 expected
+skips** (683.818 s) and **408 focused tests, OK**. It opened STATE-1 for
+strict Master-state JSON parsing and refusal-safe persistence, plus UX-2 for
+long recent-table layout and generated SAC documentation. See
+[code-review-2026-12-23.md](code-review-2026-12-23.md). This review made no
+code, release or catalog change.
+
 This document records the **current** verification state of the
 independent CT2Trainer Native edition: what is proven, how it is
 reproduced, and what remains open. Per-run evidence lives in the local
 build run folders (`build/runs/native-<UTC-timestamp>-<id>/`) and is not
 committed.
 
-The feature matrix covers 42/42 in-scope features over the 30-table synthetic corpus; that result does not establish support for the full real reference corpus or real-game behavior. The local-only full-reference static catalog (RT-1 rebaseline 2026-10-21: frozen 151-path manifest committed) currently has 193 of 117,809 plan entries blocked (baseline `blocked-catalog-luacall-binding`; all 151/151 table paths load, every remaining block covered by a documented gate or a 0.44-0.51 ratification lane). AP-11 has 0 confirmed real-game actions, and runtime acceptance remains `runtime_unverified: true`.
+The feature matrix covers 42/42 in-scope features over the 30-table synthetic corpus; that result does not establish support for the full real reference corpus or real-game behavior. The local-only full-reference static catalog (RT-1 rebaseline 2026-10-21: frozen 151-path manifest committed) currently has 193 of 117,809 plan entries blocked (baseline `blocked-catalog-post-0525` from 2026-12-11; all 151/151 table paths load, every remaining block covered by a documented gate or a 0.44-0.51 ratification lane). AP-11 has 0 confirmed real-game actions, and runtime acceptance remains `runtime_unverified: true`.
 
 ## 1. Current baseline
 
@@ -85,7 +93,7 @@ reproducibility; it deliberately does **not** clear
 Gate action weights remain 0: they are completeness/proof features, not
 record actions. The AP-11 campaign (6,143 expected actions, 0 confirmed
 real-game effect so far) is a separate end goal and is excluded from the
-100% feature metric. The synthetic-corpus result does not establish full real-reference-corpus support; the local-only static catalog still has 2,698 of 117,624 plan entries blocked.
+100% feature metric. The synthetic-corpus result does not establish full real-reference-corpus support; the current local-only static catalog has **193 of 117,809 plan entries blocked** (baseline `blocked-catalog-post-0525`, 2026-12-11; see `STATUS.md`).
 
 ## 4. Reproduction commands
 

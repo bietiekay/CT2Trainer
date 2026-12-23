@@ -3,20 +3,23 @@
 For a short, plain-language view of progress and remaining work, read
 [Current status](STATUS.md).
 
-**Current status (0.52.5, 2026-11-27; source and roadmap review 2026-12-11):**
+**Current status (0.52.5, 2026-11-27; code and roadmap review 2026-12-23):**
 the 30-case synthetic feature matrix is 42/42, and all 151 local
 reference-table paths (143 distinct hashes) load and compile through the
 independent clean-room implementation; the local-only static catalog still
 classifies 193 of 117,809 plan entries as blocked, every remaining row
 covered by a documented gate or a 0.44-0.51 ratification lane. The active
-goal is [full reference-table support](plans/reference-table-100-roadmap.md);
-the most immediate open task is the Great Circle crash confirmation (the
-0.52.5 trainer-side scan-abort fix awaits the WER dumps and the
-0.31-vs-0.52.5 A/B field run). Static coverage is separate from confirmed
-game effect (AP-11: 0/6,143).
+goal is [full reference-table support](plans/reference-table-100-roadmap.md).
+The most immediate code task is **STATE-1**: the 2026-12-23 review found
+reproducible Master-state JSON startup and overwrite risks that need strict
+parsing and refusal-safe persistence before the next build. The Great Circle
+field confirmation (WER dumps and the 0.31-vs-0.52.5 A/B run) remains a
+separate open gate. Static coverage is separate from confirmed game effect
+(AP-11: 0/6,143).
 The [next implementation roadmap](plans/next-implementation-roadmap.md)
-records WIN-1, REL-1, RES-1 and MT-35 as unreleased source work and
-prioritizes the remaining field, Windows execution and UI/UX gates.
+records the new STATE-1 and UX-2 review tasks alongside WIN-1, REL-1, RES-1
+and MT-35. See the [2026-12-23 code review](documentation/code-review-2026-12-23.md)
+for findings and evidence boundaries.
 An unreleased Windows binary candidate was built on 2026-12-11 from
 `main` @ `db1598a` (run `native-20261211T131256Z-8fd79efe`, 5,305
 in-build tests OK / 36 expected skips); the 0.52.5 release remains the

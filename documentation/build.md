@@ -8,7 +8,7 @@ The portable ZIP sha256 is
 the build ran unsigned because signing was not configured. The published
 release build remains `native-20261127T153032Z-826c36d0`.
 
-Status: 2026-12-08 (0.52.5; current build `native-20261127T153032Z-826c36d0`, cut from `main` @ `1595bae`, 2026-11-27).
+Status: 2026-12-23 (0.52.5; current release build `native-20261127T153032Z-826c36d0`, cut from `main` @ `1595bae`, 2026-11-27).
 
 This guide is self-contained: it covers the requirements, the single build
 entry point, the local native test suite, the corpus denominator tool, and

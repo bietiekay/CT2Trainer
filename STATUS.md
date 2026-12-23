@@ -1,5 +1,20 @@
 # CT2Trainer: where we stand
 
+**2026-12-23 code and project review:** `main` @ `a91b088` was reviewed
+against the current code, tests, build candidate and documentation. The full
+source suite completed **5,305 tests, OK / 36 expected skips** (683.818 s;
+local log `review-full-suite-20261223-long.log`), and the focused review
+modules completed **408 tests, OK**. The review found new open STATE-1
+findings: non-finite JSON can escape named refusals in Master state loaders,
+`save_master_state` can overwrite a corrupted existing document, and strict
+JSON/error handling is inconsistent. It also found a long-recent-table MT-35
+layout gap and stale generated SAC documentation. See
+[code-review-2026-12-23.md](documentation/code-review-2026-12-23.md) and
+[next-implementation-roadmap.md](plans/next-implementation-roadmap.md).
+This was a docs-only review pass: no code, release, catalog or AP-11 result
+changed. The published 0.52.5 release and the unreleased 2026-12-11 binary
+candidate remain separate evidence classes.
+
 **2026-12-11 source work:** WIN-1, REL-1, RES-1 and MT-35 are implemented
 and pushed on `codex/post-0525-quality` through `77bc00f` (including the
 review fixes), then merged into `main` as `8e2f58d` on 2026-12-11.
@@ -39,7 +54,7 @@ launched and Master `--help` exited 0. Signing was not configured, so
 SAC/clean-Windows launch and real game behavior remain unverified. The
 published 0.52.5 build from 2026-11-27 remains the last release.
 
-**Updated:** 2026-12-11 (code and roadmap review; the release state is
+**Updated:** 2026-12-23 (code and roadmap review; the release state is
 unchanged since 2026-11-27). **0.52.5 released** (build
 `native-20261127T153032Z-826c36d0`, cut from `main` @
 `1595bae`, 2026-11-27) - Great Circle crash case: the

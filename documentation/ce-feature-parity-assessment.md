@@ -1,8 +1,8 @@
 # CE trainer-behavior parity assessment
 
-Status: 2026-10-20 (initial assessment; current state as of the 0.52.5
-release, 2026-11-27: 193 of 117,809 plan entries blocked, baseline
-`blocked-catalog-luacall-binding`, 151/151 table paths load, every
+Status: 2026-12-23 (initial assessment dated 2026-10-20; current state as of
+the 2026-12-23 review: 193 of 117,809 plan entries blocked, baseline
+`blocked-catalog-post-0525` (2026-12-11), 151/151 table paths load, every
 remaining block covered by a documented gate or a 0.44-0.51
 ratification lane). Initial general assessment for the user's 151 local
 reference-table paths and the CE 7.5 behavior reference. This is a

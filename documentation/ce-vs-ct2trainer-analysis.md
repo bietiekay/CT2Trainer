@@ -9,6 +9,11 @@
 > supported, 60,161 staged, 1,053 blocked, 0 load errors — zero delta
 > apart from the +175 code-patch entries.
 
+> **Current status (2026-12-23):** the current catalog is 193 blocked of
+> 117,809 plan entries (baseline `blocked-catalog-post-0525`). The 0.21
+> figures in this document are historical evidence; see `STATUS.md` and
+> `plans/next-implementation-roadmap.md` for the active review and next steps.
+
 Status: 2026-10-31, **final** CE 7.5 vs CT2Trainer
 comparison. Evidence sources: the repository's own tracking and
 inventory artifacts (cited inline), the CE 7.5 local source tree at
@@ -493,8 +498,8 @@ inventory census.
 **117,809 plan entries**, of which **116,756 supported (≈99.1%)** —
 including **60,161 staged** behind runtime gates — and **1,053 blocked**,
 each with a named, catalog-visible reason.
-The current 0.52.5 catalog baseline is `blocked-catalog-0523-great-circle`
-(2026-11-26): 117,616 supported / 193 blocked of 117,809 plan entries;
+The current catalog baseline is `blocked-catalog-post-0525`
+(2026-12-11): 117,616 supported / 193 blocked of 117,809 plan entries;
 see [STATUS.md](../STATUS.md) for the separate runtime evidence gates.
 
 ### 4.2 Top blocked reasons
@@ -520,7 +525,7 @@ fails.
 
 The six RT-4 packages then cleared the fixable classes in order
 (remeasures in §4.1), with zero newly blocked rows at every step and
-zero unexplained supported regressions. The **current 1,053 residual**
+zero unexplained supported regressions. The **0.21 residual 1,053**
 composes, per the documented class outcomes, of:
 
 - **Authoring / user-configuration rows (dominant residual)** — R5
@@ -555,7 +560,7 @@ composes, per the documented class outcomes, of:
   provider block reasons — any single root fix resolves those rows, so
   per-class deltas are not additive).
 
-The exact per-reason composition of the current 1,053 lives in the
+The exact per-reason composition of the 0.21 residual 1,053 lives in the
 local-only catalog artifacts (named per run, never committed); the
 category view above is the documented one.
 

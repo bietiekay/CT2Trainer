@@ -1,5 +1,10 @@
 # RT-5 API and table-level construct inventory
 
+> **Current status (2026-12-23):** the current catalog is 193 blocked of
+> 117,809 plan entries (baseline `blocked-catalog-post-0525`). This inventory
+> and its 2026-10-23 counts are historical evidence; see `STATUS.md` and
+> `plans/next-implementation-roadmap.md` for the active review and next steps.
+
 Status: 2026-10-23. Inventory step of the roadmap's RT-5
 (runtime trainer parity), measured over the 151 local-only
 reference-table paths (143 distinct byte hashes). This is a static,
